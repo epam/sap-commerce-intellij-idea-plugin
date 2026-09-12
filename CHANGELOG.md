@@ -2,7 +2,7 @@
 
 <cite>Release contributors</code>
 - 3 PR(s) by [Mykhailo Lytvyn](https://github.com/epam/sap-commerce-intellij-idea-plugin/pulls?q=milestone%3A2026.3.4+author%3Amlytvyn+is%3Apr)
-- 5 PR(s) by [Eugeni Kalenchuk](https://github.com/epam/sap-commerce-intellij-idea-plugin/pulls?q=milestone%3A2026.3.4+author%3Aekalenchuk+is%3Apr)
+- 6 PR(s) by [Eugeni Kalenchuk](https://github.com/epam/sap-commerce-intellij-idea-plugin/pulls?q=milestone%3A2026.3.4+author%3Aekalenchuk+is%3Apr)
 
 ### `ImpEx` enhancements
 - Resolve the macro usages faster in the large files by caching the macro declarations of the file [#2067](https://github.com/epam/sap-commerce-intellij-idea-plugin/pull/2067)
@@ -17,6 +17,7 @@
 - Copy a property name or value from its context menu [#2007](https://github.com/epam/sap-commerce-intellij-idea-plugin/pull/2007)
 - Report where a property is declared and which declaration wins, with navigation to each of them [#2008](https://github.com/epam/sap-commerce-intellij-idea-plugin/pull/2008)
 - Compare a remote instance with the project and list the properties either side is missing [#2009](https://github.com/epam/sap-commerce-intellij-idea-plugin/pull/2009)
+- Declare the properties a project is missing into `local.properties` or a custom extension [#2010](https://github.com/epam/sap-commerce-intellij-idea-plugin/pull/2010)
 
 ## [2026.3.3]
 
