@@ -2,7 +2,7 @@
 
 <cite>Release contributors</code>
 - 3 PR(s) by [Mykhailo Lytvyn](https://github.com/epam/sap-commerce-intellij-idea-plugin/pulls?q=milestone%3A2026.3.4+author%3Amlytvyn+is%3Apr)
-- 9 PR(s) by [Eugeni Kalenchuk](https://github.com/epam/sap-commerce-intellij-idea-plugin/pulls?q=milestone%3A2026.3.4+author%3Aekalenchuk+is%3Apr)
+- 10 PR(s) by [Eugeni Kalenchuk](https://github.com/epam/sap-commerce-intellij-idea-plugin/pulls?q=milestone%3A2026.3.4+author%3Aekalenchuk+is%3Apr)
 
 ### `ImpEx` enhancements
 - Resolve the macro usages faster in the large files by caching the macro declarations of the file [#2067](https://github.com/epam/sap-commerce-intellij-idea-plugin/pull/2067)
