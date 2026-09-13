@@ -2,7 +2,7 @@
 
 <cite>Release contributors</code>
 - 3 PR(s) by [Mykhailo Lytvyn](https://github.com/epam/sap-commerce-intellij-idea-plugin/pulls?q=milestone%3A2026.3.4+author%3Amlytvyn+is%3Apr)
-- 10 PR(s) by [Eugeni Kalenchuk](https://github.com/epam/sap-commerce-intellij-idea-plugin/pulls?q=milestone%3A2026.3.4+author%3Aekalenchuk+is%3Apr)
+- 11 PR(s) by [Eugeni Kalenchuk](https://github.com/epam/sap-commerce-intellij-idea-plugin/pulls?q=milestone%3A2026.3.4+author%3Aekalenchuk+is%3Apr)
 
 ### `ImpEx` enhancements
 - Resolve the macro usages faster in the large files by caching the macro declarations of the file [#2067](https://github.com/epam/sap-commerce-intellij-idea-plugin/pull/2067)
@@ -21,6 +21,7 @@
 - Apply the properties a remote instance is missing to that instance [#2011](https://github.com/epam/sap-commerce-intellij-idea-plugin/pull/2011)
 - Browse the properties a project declares from the new `Source Code` branch, as one chain or extension by extension [#2012](https://github.com/epam/sap-commerce-intellij-idea-plugin/pull/2012)
 - Validate `project.properties` against the SAP Commerce Cloud rules, with quick fixes and inline hints [#2013](https://github.com/epam/sap-commerce-intellij-idea-plugin/pull/2013)
+- Choose which properties go into a property template
 
 ## [2026.3.3]
 
