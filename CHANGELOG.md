@@ -2,7 +2,7 @@
 
 <cite>Release contributors</code>
 - 3 PR(s) by [Mykhailo Lytvyn](https://github.com/epam/sap-commerce-intellij-idea-plugin/pulls?q=milestone%3A2026.3.4+author%3Amlytvyn+is%3Apr)
-- 15 PR(s) by [Eugeni Kalenchuk](https://github.com/epam/sap-commerce-intellij-idea-plugin/pulls?q=milestone%3A2026.3.4+author%3Aekalenchuk+is%3Apr)
+- 16 PR(s) by [Eugeni Kalenchuk](https://github.com/epam/sap-commerce-intellij-idea-plugin/pulls?q=milestone%3A2026.3.4+author%3Aekalenchuk+is%3Apr)
 
 ### `ImpEx` enhancements
 - Resolve the macro usages faster in the large files by caching the macro declarations of the file [#2067](https://github.com/epam/sap-commerce-intellij-idea-plugin/pull/2067)
@@ -25,6 +25,7 @@
 - Number a template name which is already taken [#2016](https://github.com/epam/sap-commerce-intellij-idea-plugin/pull/2016)
 - Navigate, complete and document properties in the files which declare them, and report the declarations and placeholders which never apply [#2018](https://github.com/epam/sap-commerce-intellij-idea-plugin/pull/2018)
 - Report a password, token or API key written into a committed `project.properties` [#2019](https://github.com/epam/sap-commerce-intellij-idea-plugin/pull/2019)
+- Compare two remote instances with each other, listing what only one of them has and what they disagree about
 
 ### `AI` capabilities
 - Expose the properties of a project and its remote instances as MCP tools [#2017](https://github.com/epam/sap-commerce-intellij-idea-plugin/pull/2017)
