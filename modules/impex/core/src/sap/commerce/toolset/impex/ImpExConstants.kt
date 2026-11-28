@@ -18,8 +18,10 @@
 
 package sap.commerce.toolset.impex
 
+import com.intellij.openapi.actionSystem.DataKey
 import com.intellij.openapi.util.Key
 import com.intellij.psi.tree.IFileElementType
+import sap.commerce.toolset.impex.lang.refactoring.ImpExLocalizedBundle
 
 object ImpExConstants {
     const val IMPEX = "ImpEx"
@@ -34,6 +36,7 @@ object ImpExConstants {
     const val PARAMETERS_SEPARATOR = ";"
 
     val FILE_NODE_TYPE = IFileElementType(ImpExLanguage)
+    val DATA_KEY: DataKey<ImpExLocalizedBundle> = DataKey.create("sap.commerce.toolset.impex.localizedBundle")
 
     object Folding {
         const val GROUP_PREFIX = "impex.columns"

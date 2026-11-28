@@ -80,6 +80,10 @@ Read each applicable skill **completely and sequentially** before opening any fi
 | Cockpit NG                            | `skills/dev-cockpit-ng.md`       |
 | CCv2                                  | `skills/dev-ccv2.md`             |
 
+### Subagents
+
+Never start a subagent (`Agent` tool, including `Explore`, `Plan` and forks) without the user's explicit, direct approval for that specific launch. Use direct reads and searches instead.
+
 ### Phase 2 — Implementation
 
 1. Identify the affected area and create a feature branch: `git checkout -b <area>-<short-topic> --no-track main` (tracking rules: `skills/workflow-github.md`).

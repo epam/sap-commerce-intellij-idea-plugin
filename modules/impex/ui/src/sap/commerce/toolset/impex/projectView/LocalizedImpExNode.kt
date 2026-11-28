@@ -24,18 +24,23 @@ import com.intellij.ide.projectView.impl.ProjectViewPane
 import com.intellij.ide.util.treeView.AbstractTreeNode
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.vfs.VirtualFile
+import com.intellij.psi.PsiFile
 import com.intellij.ui.SimpleTextAttributes
+import com.intellij.util.asSafely
 import org.jetbrains.annotations.Unmodifiable
 import sap.commerce.toolset.HybrisIcons
 import sap.commerce.toolset.impex.file.ImpExFileType
 
 class LocalizedImpExNode(
-    name: String,
+    val baseName: String,
     project: Project,
     children: Collection<AbstractTreeNode<*>>,
     viewSettings: ViewSettings?,
-    private val presentableName: String = "$name.${ImpExFileType.defaultExtension}",
+    private val presentableName: String = "$baseName.${ImpExFileType.defaultExtension}",
 ) : ProjectViewNode<Collection<AbstractTreeNode<*>>>(project, children, viewSettings) {
+
+    val files: List<PsiFile>
+        get() = value.mapNotNull { it.value.asSafely<PsiFile>() }
 
     override fun contains(file: VirtualFile) = ProjectViewPane.canBeSelectedInProjectView(myProject, file)
 
