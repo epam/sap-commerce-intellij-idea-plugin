@@ -59,7 +59,7 @@ class ImpExLocalizedBundleRenameHandler : RenameHandler {
         )?.trim() ?: return
 
         val renames = files.mapNotNull { file ->
-            ImpExBundleNames.renamedFileName(file.name, oldBaseName, newBaseName)?.let { file to it }
+            newFileName(file, oldBaseName, newBaseName)?.let { file to it }
         }
         val (firstFile, firstName) = renames.firstOrNull() ?: return
 
@@ -73,7 +73,7 @@ class ImpExLocalizedBundleRenameHandler : RenameHandler {
         if (newBaseName == oldBaseName) return i18n("hybris.impex.refactoring.rename.bundle.sameName")
 
         files.forEach { file ->
-            val newName = ImpExBundleNames.renamedFileName(file.name, oldBaseName, newBaseName) ?: return@forEach
+            val newName = newFileName(file, oldBaseName, newBaseName) ?: return@forEach
             if (!PathUtil.isValidFileName(newName)) {
                 return i18n("hybris.impex.refactoring.rename.bundle.invalidName", newName)
             }
@@ -83,4 +83,8 @@ class ImpExLocalizedBundleRenameHandler : RenameHandler {
         }
         return null
     }
+
+    private fun newFileName(file: PsiFile, oldBaseName: String, newBaseName: String) = file.name
+        .takeIf { it.startsWith(oldBaseName) }
+        ?.let { newBaseName + it.removePrefix(oldBaseName) }
 }
