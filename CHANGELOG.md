@@ -11,6 +11,7 @@
 
 ### `ImpEx` enhancements
 - Navigate to the macro declaration in the source from the label of the Virtual Parameter [#2061](https://github.com/epam/sap-commerce-intellij-idea-plugin/pull/2061)
+- Rename the grouped localized ImpEx files as a bundle
 
 ## [2026.3.2]
 
