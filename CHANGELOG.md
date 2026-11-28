@@ -1,7 +1,7 @@
 ## [2026.3.3]
 
 <cite>Release contributors</code>
-- 3 PR(s) by [Mykhailo Lytvyn](https://github.com/epam/sap-commerce-intellij-idea-plugin/pulls?q=milestone%3A2026.3.3+author%3Amlytvyn+is%3Apr)
+- 4 PR(s) by [Mykhailo Lytvyn](https://github.com/epam/sap-commerce-intellij-idea-plugin/pulls?q=milestone%3A2026.3.3+author%3Amlytvyn+is%3Apr)
 
 ### `FlexibleSearch` enhancements
 - Navigate to the bind parameter in the source from the label of the Virtual Parameter [#2062](https://github.com/epam/sap-commerce-intellij-idea-plugin/pull/2062)
@@ -11,7 +11,7 @@
 
 ### `ImpEx` enhancements
 - Navigate to the macro declaration in the source from the label of the Virtual Parameter [#2061](https://github.com/epam/sap-commerce-intellij-idea-plugin/pull/2061)
-- Rename the grouped localized ImpEx files as a bundle
+- Rename the grouped localized ImpEx files as a bundle [#2064](https://github.com/epam/sap-commerce-intellij-idea-plugin/pull/2064)
 
 ## [2026.3.2]
 
