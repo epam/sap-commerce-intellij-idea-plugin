@@ -22,7 +22,6 @@ import com.intellij.ide.projectView.ProjectViewNode
 import com.intellij.ide.projectView.ViewSettings
 import com.intellij.ide.projectView.impl.ProjectViewPane
 import com.intellij.ide.util.treeView.AbstractTreeNode
-import com.intellij.openapi.actionSystem.DataKey
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.vfs.VirtualFile
 import com.intellij.psi.PsiFile
@@ -56,8 +55,4 @@ class LocalizedImpExNode(
 
     // PsiFileNode = 20
     override fun getWeight() = 20
-
-    companion object {
-        val DATA_KEY: DataKey<LocalizedImpExNode> = DataKey.create("sap.commerce.toolset.impex.localizedBundle")
-    }
 }

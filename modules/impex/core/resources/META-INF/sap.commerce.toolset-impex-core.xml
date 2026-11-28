@@ -67,6 +67,7 @@
         <vetoRenameCondition implementation="sap.commerce.toolset.impex.lang.refactoring.ImpExVetoRenameCondition"/>
         <renameInputValidator implementation="sap.commerce.toolset.impex.lang.refactoring.ImpExRenameInputValidator"/>
         <renamePsiElementProcessor implementation="sap.commerce.toolset.impex.lang.refactoring.ImpExRenamePsiElementProcessor"/>
+        <renameHandler implementation="sap.commerce.toolset.impex.lang.refactoring.ImpExLocalizedBundleRenameHandler"/>
 
         <completion.contributor language="ImpEx" implementationClass="sap.commerce.toolset.impex.codeInsight.completion.ImpExCompletionContributor"/>
 

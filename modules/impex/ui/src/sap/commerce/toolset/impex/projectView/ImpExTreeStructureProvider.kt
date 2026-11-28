@@ -29,6 +29,8 @@ import com.intellij.psi.util.CachedValuesManager
 import com.intellij.util.asSafely
 import org.jetbrains.annotations.Unmodifiable
 import sap.commerce.toolset.HybrisConstants
+import sap.commerce.toolset.impex.ImpExConstants
+import sap.commerce.toolset.impex.lang.refactoring.ImpExLocalizedBundle
 import sap.commerce.toolset.impex.psi.ImpExFile
 import sap.commerce.toolset.settings.yDeveloperSettings
 
@@ -75,7 +77,7 @@ class ImpExTreeStructureProvider : TreeStructureProvider {
 
     override fun uiDataSnapshot(sink: DataSink, selection: Collection<AbstractTreeNode<*>>) {
         selection.singleOrNull().asSafely<LocalizedImpExNode>()
-            ?.let { sink[LocalizedImpExNode.DATA_KEY] = it }
+            ?.let { sink[ImpExConstants.DATA_KEY] = ImpExLocalizedBundle(it.baseName, it.files) }
     }
 
     private fun baseName(file: PsiFile): String = CachedValuesManager.getCachedValue(file) {

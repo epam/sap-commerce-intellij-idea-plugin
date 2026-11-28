@@ -21,7 +21,6 @@
         <editorFactoryListener implementation="sap.commerce.toolset.impex.editor.event.ImpExEditorFactoryListener"/>
 
         <treeStructureProvider order="after hybris.project.root.tree.structure.provider" implementation="sap.commerce.toolset.impex.projectView.ImpExTreeStructureProvider"/>
-        <renameHandler implementation="sap.commerce.toolset.impex.refactoring.ImpExLocalizedBundleRenameHandler"/>
         <lang.psiStructureViewFactory language="ImpEx" implementationClass="sap.commerce.toolset.impex.structureView.ImpExStructureViewBuilderProvider"/>
         <breadcrumbsInfoProvider implementation="sap.commerce.toolset.impex.breadcrumbs.ImpExColumnBreadcrumbsProvider"/>
         <editorNotificationProvider id="impexToAclEditorNotificationProvider" implementation="sap.commerce.toolset.impex.editor.ImpExToAclEditorNotificationProvider"/>

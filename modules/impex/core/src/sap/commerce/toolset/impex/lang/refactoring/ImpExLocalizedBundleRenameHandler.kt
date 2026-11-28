@@ -15,7 +15,7 @@
  * You should have received a copy of the GNU Lesser General Public License
  * along with this program. If not, see <http://www.gnu.org/licenses/>.
  */
-package sap.commerce.toolset.impex.refactoring
+package sap.commerce.toolset.impex.lang.refactoring
 
 import com.intellij.openapi.actionSystem.DataContext
 import com.intellij.openapi.editor.Editor
@@ -29,18 +29,18 @@ import com.intellij.refactoring.rename.RenameHandler
 import com.intellij.refactoring.rename.RenameProcessor
 import com.intellij.util.PathUtil
 import sap.commerce.toolset.i18n
-import sap.commerce.toolset.impex.projectView.LocalizedImpExNode
+import sap.commerce.toolset.impex.ImpExConstants
 
 class ImpExLocalizedBundleRenameHandler : RenameHandler {
 
-    override fun isAvailableOnDataContext(dataContext: DataContext) = dataContext.getData(LocalizedImpExNode.DATA_KEY) != null
+    override fun isAvailableOnDataContext(dataContext: DataContext) = dataContext.getData(ImpExConstants.DATA_KEY) != null
 
     override fun invoke(project: Project, editor: Editor?, file: PsiFile?, dataContext: DataContext) = rename(project, dataContext)
 
     override fun invoke(project: Project, elements: Array<out PsiElement>, dataContext: DataContext) = rename(project, dataContext)
 
     private fun rename(project: Project, dataContext: DataContext) {
-        val bundle = dataContext.getData(LocalizedImpExNode.DATA_KEY) ?: return
+        val bundle = dataContext.getData(ImpExConstants.DATA_KEY) ?: return
         val files = bundle.files
         if (files.isEmpty()) return
 

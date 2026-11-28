@@ -15,7 +15,7 @@
  * You should have received a copy of the GNU Lesser General Public License
  * along with this program. If not, see <http://www.gnu.org/licenses/>.
  */
-package sap.commerce.toolset.impex.refactoring
+package sap.commerce.toolset.impex.lang.refactoring
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
