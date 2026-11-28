@@ -18,8 +18,9 @@
 package sap.commerce.toolset.impex.lang.refactoring
 
 import com.intellij.psi.PsiFile
+import com.intellij.psi.SmartPsiElementPointer
 
 data class ImpExLocalizedBundle(
     val baseName: String,
-    val files: List<PsiFile>,
+    val files: List<SmartPsiElementPointer<PsiFile>>,
 )

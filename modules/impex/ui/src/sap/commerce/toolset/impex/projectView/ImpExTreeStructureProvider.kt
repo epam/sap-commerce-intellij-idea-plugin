@@ -24,6 +24,7 @@ import com.intellij.ide.util.treeView.AbstractTreeNode
 import com.intellij.openapi.actionSystem.DataSink
 import com.intellij.openapi.util.io.FileUtilRt
 import com.intellij.psi.PsiFile
+import com.intellij.psi.SmartPointerManager
 import com.intellij.psi.util.CachedValueProvider
 import com.intellij.psi.util.CachedValuesManager
 import com.intellij.util.asSafely
@@ -76,8 +77,11 @@ class ImpExTreeStructureProvider : TreeStructureProvider {
     }
 
     override fun uiDataSnapshot(sink: DataSink, selection: Collection<AbstractTreeNode<*>>) {
-        selection.singleOrNull().asSafely<LocalizedImpExNode>()
-            ?.let { sink[ImpExConstants.DATA_KEY] = ImpExLocalizedBundle(it.baseName, it.files) }
+        val node = selection.singleOrNull().asSafely<LocalizedImpExNode>() ?: return
+
+        sink.lazy(ImpExConstants.DATA_KEY) {
+            ImpExLocalizedBundle(node.baseName, node.files.map { SmartPointerManager.createPointer(it) })
+        }
     }
 
     private fun baseName(file: PsiFile): String = CachedValuesManager.getCachedValue(file) {

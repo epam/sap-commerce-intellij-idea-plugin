@@ -41,7 +41,7 @@ class ImpExLocalizedBundleRenameHandler : RenameHandler {
 
     private fun rename(project: Project, dataContext: DataContext) {
         val bundle = dataContext.getData(ImpExConstants.DATA_KEY) ?: return
-        val files = bundle.files
+        val files = bundle.files.mapNotNull { it.element }
         if (files.isEmpty()) return
 
         val oldBaseName = bundle.baseName
