@@ -42,6 +42,7 @@ dependencies {
     implementation(project(":project-extensioninfo"))
     implementation(project(":project-import-core"))
     implementation(project(":typeSystem-core"))
+    implementation(project(":meta-core"))
     implementation(libs.kotlinxJson)
 
     testImplementation(kotlin("test"))

@@ -87,6 +87,7 @@ internal class ModelChildrenRenderer : ReferenceRenderer("de.hybris.platform.ser
             val excluded = setOf("<init>", "writeReplace", "readResolve", "getProperty")
 
             val groupedMethods = allMethods
+                .asSequence()
                 .filter { method -> method.name().startsWith("get") || method.name().startsWith("is") }
                 .filter { method -> !method.isAbstract }
                 .filterNot { method -> excluded.contains(method.name()) }

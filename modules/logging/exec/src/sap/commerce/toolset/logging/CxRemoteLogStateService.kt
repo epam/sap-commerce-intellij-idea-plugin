@@ -215,6 +215,7 @@ class CxRemoteLogStateService(private val project: Project, private val coroutin
             coroutineScope.launch {
                 val loggers = execResult.result
                     ?.split("\n")
+                    ?.asSequence()
                     ?.map { it.split(" | ") }
                     ?.filter { it.size == 3 }
                     ?.map {

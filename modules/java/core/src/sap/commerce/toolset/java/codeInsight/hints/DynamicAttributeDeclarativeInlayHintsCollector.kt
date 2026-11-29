@@ -27,6 +27,7 @@ import sap.commerce.toolset.i18n
 import sap.commerce.toolset.spring.SpringHelper
 import sap.commerce.toolset.typeSystem.TSConstants
 import sap.commerce.toolset.typeSystem.meta.TSMetaModelAccess
+import sap.commerce.toolset.typeSystem.meta.TSMetaModelStateService
 import sap.commerce.toolset.typeSystem.model.Attribute
 import sap.commerce.toolset.typeSystem.model.PersistenceType
 import sap.commerce.toolset.typeSystem.util.TSUtils
@@ -45,10 +46,13 @@ class DynamicAttributeDeclarativeInlayHintsCollector : SharedBypassCollector {
         val psiClass = method.containingClass ?: return
         if (!TSUtils.isItemModelFile(psiClass)) return
 
+        if (!TSMetaModelStateService.getInstance(element.project).ready()) return
+
         val meta = TSMetaModelAccess.getInstance(element.project).findMetaItemByName(cleanSearchName(psiClass.name)) ?: return
         val annotation = method.getAnnotation(HybrisConstants.CLASS_FQN_ANNOTATION_ACCESSOR) ?: return
 
         val qualifier = annotation.parameterList.attributes
+            .asSequence()
             .filter { it.name == Attribute.QUALIFIER }
             .map { it.value }
             .filterIsInstance<PsiLiteralExpression>()

@@ -1,3 +1,11 @@
+## [2026.3.4]
+
+<cite>Release contributors</code>
+- 1 PR(s) by [Mykhailo Lytvyn](https://github.com/epam/sap-commerce-intellij-idea-plugin/pulls?q=milestone%3A2026.3.4+author%3Amlytvyn+is%3Apr)
+
+### `Java` enhancements
+- Do not fail the dynamic attribute inlay hint while the Type System is being calculated [#2065](https://github.com/epam/sap-commerce-intellij-idea-plugin/pull/2065)
+
 ## [2026.3.3]
 
 <cite>Release contributors</code>
