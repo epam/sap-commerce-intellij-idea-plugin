@@ -19,14 +19,13 @@ package sap.commerce.toolset.typeSystem.util.xml
 
 import com.intellij.codeInsight.lookup.LookupElement
 import com.intellij.openapi.project.Project
-import com.intellij.psi.PsiFile
+import com.intellij.psi.PsiManager
 import com.intellij.psi.search.ProjectScope
-import com.intellij.psi.stubs.StubIndex
 import com.intellij.psi.xml.XmlFile
-import com.intellij.util.Processor
+import com.intellij.util.asSafely
 import com.intellij.util.xml.ConvertContext
 import com.intellij.util.xml.DomManager
-import com.intellij.util.xml.stubs.index.DomElementClassIndex
+import com.intellij.util.xml.DomService
 import sap.commerce.toolset.project.PropertyService
 import sap.commerce.toolset.project.module
 import sap.commerce.toolset.typeSystem.codeInsight.lookup.TSLookupElementFactory
@@ -76,27 +75,15 @@ class AdvancedTypeMappingConverter : AbstractTSConverterBase<TypeMapping>(TypeMa
             ?: return null
 
         val domManager = DomManager.getDomManager(project)
-        var deploymentModel: Model? = null
+        val psiManager = PsiManager.getInstance(project)
 
-        StubIndex.getInstance().processElements(
-            DomElementClassIndex.KEY,
-            Model::class.java.name,
-            project,
-            ProjectScope.getAllScope(project),
-            PsiFile::class.java,
-            object : Processor<PsiFile> {
-                override fun process(psiFile: PsiFile): Boolean {
-                    psiFile.virtualFile ?: return true
-                    psiFile.module ?: return true
-                    deploymentModel = domManager.getFileElement(psiFile as XmlFile, Model::class.java)
-                        ?.rootElement
-                        ?: return true
-
-                    return false
-                }
+        return DomService.getInstance()
+            .getDomFileCandidates(Model::class.java, ProjectScope.getAllScope(project))
+            .firstNotNullOfOrNull { virtualFile ->
+                val psiFile = psiManager.findFile(virtualFile).asSafely<XmlFile>() ?: return@firstNotNullOfOrNull null
+                psiFile.module ?: return@firstNotNullOfOrNull null
+                domManager.getFileElement(psiFile, Model::class.java)?.rootElement
             }
-        )
-        return deploymentModel
             ?.databaseSchemas
             ?.find { database == it.database.stringValue }
     }

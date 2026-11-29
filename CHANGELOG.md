@@ -1,9 +1,10 @@
 ## [2026.3.4]
 
 <cite>Release contributors</code>
-- 4 PR(s) by [Mykhailo Lytvyn](https://github.com/epam/sap-commerce-intellij-idea-plugin/pulls?q=milestone%3A2026.3.4+author%3Amlytvyn+is%3Apr)
+- 5 PR(s) by [Mykhailo Lytvyn](https://github.com/epam/sap-commerce-intellij-idea-plugin/pulls?q=milestone%3A2026.3.4+author%3Amlytvyn+is%3Apr)
 
 ### `Type System` enhancements
+- Avoid the "Outdated stub in index" error while resolving the deployment type mappings [#2070](https://github.com/epam/sap-commerce-intellij-idea-plugin/pull/2070)
 - Avoid the "Outdated stub in index" error while collecting the meta models [#2069](https://github.com/epam/sap-commerce-intellij-idea-plugin/pull/2069)
 
 ### `ImpEx` enhancements
