@@ -1,7 +1,10 @@
 ## [2026.3.4]
 
 <cite>Release contributors</code>
-- 3 PR(s) by [Mykhailo Lytvyn](https://github.com/epam/sap-commerce-intellij-idea-plugin/pulls?q=milestone%3A2026.3.4+author%3Amlytvyn+is%3Apr)
+- 4 PR(s) by [Mykhailo Lytvyn](https://github.com/epam/sap-commerce-intellij-idea-plugin/pulls?q=milestone%3A2026.3.4+author%3Amlytvyn+is%3Apr)
+
+### `Type System` enhancements
+- Avoid the "Outdated stub in index" error while collecting the meta models [#2069](https://github.com/epam/sap-commerce-intellij-idea-plugin/pull/2069)
 
 ### `ImpEx` enhancements
 - Resolve the macro usages faster in the large files by caching the macro declarations of the file [#2067](https://github.com/epam/sap-commerce-intellij-idea-plugin/pull/2067)
