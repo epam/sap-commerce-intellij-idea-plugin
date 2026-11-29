@@ -45,7 +45,7 @@ class ProjectImportTask(private val project: Project) {
     private val logger = thisLogger()
 
     fun execute(context: ProjectImportContext) = runWithModalProgressBlocking(
-        owner = modalTaskOwner(),
+        project = project,
         title = if (context.refresh) i18n("hybris.project.refresh.commit")
         else i18n("hybris.project.import.commit"),
     ) {
