@@ -51,6 +51,14 @@ class ImpExFile(viewProvider: FileViewProvider) : PsiFileBase(viewProvider, ImpE
         )
     }, false)
 
+    // the declarations are the direct children of the file, in the order of the declaration
+    fun getMacroDeclarations(): List<ImpExMacroDeclaration> = CachedValuesManager.getManager(project).getCachedValue(this, CACHE_KEY_MACRO_DECLARATIONS, {
+        CachedValueProvider.Result.createSingleDependency(
+            childrenOfType<ImpExMacroDeclaration>(),
+            this
+        )
+    }, false)
+
     fun getExternalImpExFiles(): Collection<ImpExFile> = CachedValuesManager.getManager(project).getCachedValue(this, CACHE_KEY_EXTERNAL_FILES, {
         val externalImpExFiles = mutableListOf<ImpExFile>()
 
@@ -98,7 +106,8 @@ class ImpExFile(viewProvider: FileViewProvider) : PsiFileBase(viewProvider, ImpE
 
     companion object {
         val CACHE_KEY_HEADER_LINES = Key.create<CachedValue<Map<ImpExHeaderLine, Collection<ImpExValueLine>>>>("SAP_CX_IMPEX_HEADER_LINES")
-        val CACHE_KEY_EXTERNAL_FILES = Key.create<CachedValue<Collection<ImpExFile>>>("SAP_CX_IMPEX_EXTERNAL_FILES")
+        val CACHE_KEY_MACRO_DECLARATIONS = Key.create<CachedValue<List<ImpExMacroDeclaration>>>("SAP_CX_IMPEX_MACRO_DECLARATIONS")
+        val CACHE_KEY_EXTERNAL_FILES =Key.create<CachedValue<Collection<ImpExFile>>>("SAP_CX_IMPEX_EXTERNAL_FILES")
 
         @Serial
         private val serialVersionUID: Long = 5112646813557523662L
