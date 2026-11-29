@@ -52,6 +52,7 @@ class DynamicAttributeDeclarativeInlayHintsCollector : SharedBypassCollector {
         val annotation = method.getAnnotation(HybrisConstants.CLASS_FQN_ANNOTATION_ACCESSOR) ?: return
 
         val qualifier = annotation.parameterList.attributes
+            .asSequence()
             .filter { it.name == Attribute.QUALIFIER }
             .map { it.value }
             .filterIsInstance<PsiLiteralExpression>()

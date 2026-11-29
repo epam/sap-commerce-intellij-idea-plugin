@@ -55,11 +55,13 @@ class BeansXmlBeanAlternativeDeclarationsLineMarkerProvider : BeansXmlLineMarker
         if (psi != dom.clazz.xmlAttributeValue) return emptyList()
 
         return BSMetaModelAccess.getInstance(project).findMetasForDom(dom)
+            .asSequence()
             .flatMap { it.retrieveAllDoms() }
             .filter { it != dom }
             .map { it.clazz }
             .sortedBy { it.module?.name }
             .mapNotNull { it.xmlAttributeValue }
+            .toList()
             .takeIf { it.isNotEmpty() }
             ?.let {
                 NavigationGutterIconBuilder
