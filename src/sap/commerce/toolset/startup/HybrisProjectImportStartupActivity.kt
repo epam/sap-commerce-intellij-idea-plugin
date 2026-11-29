@@ -19,12 +19,13 @@ package sap.commerce.toolset.startup
 
 import com.intellij.ide.util.RunOnceUtil
 import com.intellij.openapi.application.ex.ApplicationEx
-import com.intellij.openapi.application.invokeLater
-import com.intellij.openapi.application.runInEdt
+import com.intellij.openapi.application.EDT
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.startup.ProjectActivity
 import com.intellij.util.application
 import com.intellij.util.asSafely
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import sap.commerce.toolset.Notifications
 import sap.commerce.toolset.console.HybrisConsoleService
 import sap.commerce.toolset.isNotHybrisProject
@@ -38,7 +39,7 @@ class HybrisProjectImportStartupActivity : ProjectActivity {
             if (workspaceSettings.importedByVersion == null) return
             else {
                 workspaceSettings.hybrisProject = true
-                runInEdt {
+                withContext(Dispatchers.EDT) {
                     Notifications
                         .error(
                             "Incompatible Plugin API changes",

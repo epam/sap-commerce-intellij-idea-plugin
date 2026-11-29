@@ -90,6 +90,52 @@ class ImpExRowServiceTest : BasePlatformTestCase() {
         assertNull(ImpExRowService.getInstance(project).findValueLine(file, text.indexOf(";abc") + ";abc\n".length))
     }
 
+    fun `test value line is found when the caret is in the leading whitespaces before the first separator`() {
+        val text = "INSERT_UPDATE Product;code\n   ;abc"
+        val file = file(text)
+
+        val valueLine = ImpExRowService.getInstance(project).findValueLine(file, text.indexOf(";abc") - 2)
+
+        assertEquals(text.indexOf(";abc"), valueLine?.textRange?.startOffset)
+    }
+
+    fun `test value line is found when the caret is in the leading whitespaces before the sub type`() {
+        val text = "INSERT_UPDATE Product;code\n   SubType;abc"
+        val file = file(text)
+
+        val valueLine = ImpExRowService.getInstance(project).findValueLine(file, text.indexOf("SubType") - 2)
+
+        assertEquals(text.indexOf("SubType"), valueLine?.textRange?.startOffset)
+    }
+
+    fun `test value line is found when the caret is at the start of the line with leading whitespaces`() {
+        val text = "INSERT_UPDATE Product;code\n   ;abc"
+        val file = file(text)
+
+        assertNotNull(ImpExRowService.getInstance(project).findValueLine(file, text.indexOf('\n') + 1))
+    }
+
+    fun `test value line is found when the caret is between the sub type and the first separator`() {
+        val text = "INSERT_UPDATE Product;code\n   SubType   ;abc"
+        val file = file(text)
+
+        assertNotNull(ImpExRowService.getInstance(project).findValueLine(file, text.indexOf(";abc") - 1))
+    }
+
+    fun `test value line is not found when the caret is in the leading whitespaces of the header line`() {
+        val text = "   INSERT_UPDATE Product;code\n;abc"
+        val file = file(text)
+
+        assertNull(ImpExRowService.getInstance(project).findValueLine(file, 1))
+    }
+
+    fun `test value line is not found when the caret is in the whitespaces of a blank line`() {
+        val text = "INSERT_UPDATE Product;code\n;abc\n   \n;def"
+        val file = file(text)
+
+        assertNull(ImpExRowService.getInstance(project).findValueLine(file, text.indexOf("   \n") + 1))
+    }
+
     fun `test row exposes the header type`() {
         val row = resolveRow(TWO_ROWS, "abc")
 

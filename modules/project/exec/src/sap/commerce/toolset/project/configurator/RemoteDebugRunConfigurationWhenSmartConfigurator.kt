@@ -40,7 +40,7 @@ class RemoteDebugRunConfigurationWhenSmartConfigurator : ProjectImportWhenSmartC
         get() = "Run Configurations - Debug"
 
     override suspend fun configure(context: ProjectPostImportContext) {
-        val runManager = RunManager.getInstance(context.project)
+        val runManager = RunManager.getInstanceAsync(context.project)
         val configurationName = i18n("hybris.project.run.configuration.remote.debug")
 
         if (runManager.findConfigurationByName(configurationName) != null) return
