@@ -109,10 +109,12 @@ data class FlexibleSearchVirtualParameter(
             ?: ""
     }
 
-    // untyped values: emit numbers and booleans as-is, quote everything else to keep the SQL valid
+    // untyped values: emit numbers, booleans, NULL and already quoted literals as-is, quote everything else to keep the SQL valid
     private fun toSqlLiteral(value: String): String = when {
         value.toBigDecimalOrNull() != null -> value
         value.equals("true", ignoreCase = true) || value.equals("false", ignoreCase = true) -> value
+        value.equals("null", ignoreCase = true) -> value
+        value.length >= 2 && value.startsWith("'") && value.endsWith("'") -> value
         else -> "'${value.replace("'", "''")}'"
     }
 
