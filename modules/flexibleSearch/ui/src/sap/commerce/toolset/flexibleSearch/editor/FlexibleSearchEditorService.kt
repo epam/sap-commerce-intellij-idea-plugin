@@ -109,6 +109,8 @@ class FlexibleSearchEditorService(
 
         PsiTreeUtil.collectElementsOfType(psiFile, FlexibleSearchLiteralExpression::class.java)
             .filter { it.bindParameter == null }
+            // `ORDER BY 2` and `GROUP BY 1` refer to a column position, a bound value would sort or group by a constant
+            .filter { PsiTreeUtil.getParentOfType(it, FlexibleSearchOrderClause::class.java, FlexibleSearchGroupByClause::class.java) == null }
             .sortedBy { it.textOffset }
             .forEach { literal ->
                 val collapse = collapseByFirstLiteral[literal]
