@@ -25,15 +25,13 @@ import com.intellij.openapi.roots.ProjectFileIndex
 import com.intellij.openapi.roots.libraries.LibraryTablesRegistrar
 import com.intellij.openapi.vfs.VfsUtilCore
 import com.intellij.openapi.vfs.VirtualFile
-import com.intellij.psi.PsiFile
+import com.intellij.psi.PsiManager
 import com.intellij.psi.search.ProjectScope
-import com.intellij.psi.stubs.StubIndex
 import com.intellij.psi.xml.XmlFile
-import com.intellij.util.Processor
 import com.intellij.util.asSafely
 import com.intellij.util.xml.DomElement
 import com.intellij.util.xml.DomManager
-import com.intellij.util.xml.stubs.index.DomElementClassIndex
+import com.intellij.util.xml.DomService
 import kotlinx.collections.immutable.toImmutableSet
 import sap.commerce.toolset.project.descriptor.ModuleDescriptorType
 import sap.commerce.toolset.project.yExtensionDescriptor
@@ -54,46 +52,40 @@ abstract class MetaCollector<T : DomElement>(
         val files = HashSet<Meta<T>>()
 
         smartReadAction(project) {
-            StubIndex.getInstance().processElements(
-                DomElementClassIndex.KEY,
-                clazz.name,
-                project,
-                ProjectScope.getAllScope(project),
-                PsiFile::class.java,
-                object : Processor<PsiFile> {
-                    override fun process(psiFile: PsiFile): Boolean {
-                        val xmlFile = psiFile.asSafely<XmlFile>() ?: return true
-                        val virtualFile = xmlFile.virtualFile ?: return true
-                        val metaContainer = projectFileIndex.getModuleForFile(virtualFile)
-                            ?.takeIf { it.yExtensionDescriptor?.type in allowedModuleTypes }
-                            ?.let {
-                                val extensionName = it.yExtensionName ?: return@let null
-                                it.name to extensionName
-                            }
-                        // Some files are part of the Library and, as a result, aren't associated with any Module
-                            ?: libraryTable.libraries
-                                .firstNotNullOfOrNull { library ->
-                                    library.getFiles(OrderRootType.CLASSES)
-                                        .firstOrNull { libraryVirtualFile -> VfsUtilCore.isAncestor(libraryVirtualFile, virtualFile, false) }
-                                        ?.let { library.presentableName to it.name }
-                                }
-                            ?: return true
-                        val rootElement = myDomManager.getFileElement(psiFile, clazz)
-                            ?.rootElement
-                            ?.takeIf(takeIf)
-                            ?: return true
+            val psiManager = PsiManager.getInstance(project)
 
-                        val meta = Meta(
+            // DomFileIndex is content-based and never loads stubs, so it is not affected by the "Outdated stub in index" check of DomElementClassIndex
+            DomService.getInstance()
+                .getDomFileCandidates(clazz, ProjectScope.getAllScope(project))
+                .forEach { virtualFile ->
+                    val psiFile = psiManager.findFile(virtualFile).asSafely<XmlFile>() ?: return@forEach
+                    val metaContainer = projectFileIndex.getModuleForFile(virtualFile)
+                        ?.takeIf { it.yExtensionDescriptor?.type in allowedModuleTypes }
+                        ?.let {
+                            val extensionName = it.yExtensionName ?: return@let null
+                            it.name to extensionName
+                        }
+                    // Some files are part of the Library and, as a result, aren't associated with any Module
+                        ?: libraryTable.libraries
+                            .firstNotNullOfOrNull { library ->
+                                library.getFiles(OrderRootType.CLASSES)
+                                    .firstOrNull { libraryVirtualFile -> VfsUtilCore.isAncestor(libraryVirtualFile, virtualFile, false) }
+                                    ?.let { library.presentableName to it.name }
+                            }
+                        ?: return@forEach
+                    val rootElement = myDomManager.getFileElement(psiFile, clazz)
+                        ?.rootElement
+                        ?.takeIf(takeIf)
+                        ?: return@forEach
+
+                    files.add(
+                        Meta(
                             metaContainer.first, metaContainer.second, psiFile, virtualFile, rootElement,
                             nameProvider.invoke(virtualFile),
                             representationNameProvider.invoke(virtualFile, rootElement),
                         )
-                        files.add(meta)
-
-                        return true
-                    }
+                    )
                 }
-            )
         }
 
         return files.toImmutableSet()
