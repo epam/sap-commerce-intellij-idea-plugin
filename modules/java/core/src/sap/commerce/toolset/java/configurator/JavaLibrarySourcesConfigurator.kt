@@ -315,10 +315,11 @@ class JavaLibrarySourcesConfigurator : ProjectPostImportConfigurator {
             }
 
             if (!targetFile.fileExists) {
-                withContext(Dispatchers.IO) {
-                    runCatching { Files.move(tmp, targetFile) }
-                        .onFailure { Files.delete(tmp) }
-                }
+                runCatching {
+                    withContext(Dispatchers.IO) {
+                        Files.move(tmp, targetFile)
+                    }
+                }.also { if (it.isFailure) Files.delete(tmp) }
             }
             if (targetFile.fileExists) {
                 val libraryRoot = toLibraryRoot(targetFile, vfUrlManager, libraryRootLookup.type)

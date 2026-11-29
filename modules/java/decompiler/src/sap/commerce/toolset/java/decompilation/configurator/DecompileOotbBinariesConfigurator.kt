@@ -207,8 +207,7 @@ class DecompileOotbBinariesConfigurator : ProjectPostImportConfigurator {
 
                         // Groovy-compiled classes (e.g. Spock specifications shipped in OOTB server jars) make Fernflower run out of memory
                         // and their decompiled Java sources are useless anyway.
-                        val classBytes = withContext(Dispatchers.IO) { jf.getInputStream(entry).use { stream -> stream.readAllBytes() } }
-                        if (classBytes.isGroovyCompiledClass()) {
+                        if (jf.getInputStream(entry).use { it.readAllBytes() }.isGroovyCompiledClass()) {
                             skippedGroovyCount++
                             logger.debug("Skipped Groovy-compiled class ${jarPath.fileName}!/$entryName")
                             continue
@@ -231,10 +230,8 @@ class DecompileOotbBinariesConfigurator : ProjectPostImportConfigurator {
 
                             if (source != null) {
                                 val outFile = outputRoot.resolve(entryName.removeSuffix(".class") + ".java")
-                                withContext(Dispatchers.IO) {
-                                    Files.createDirectories(outFile.parent)
-                                    Files.writeString(outFile, source)
-                                }
+                                Files.createDirectories(outFile.parent)
+                                Files.writeString(outFile, source)
                                 decompiledCount++
                             }
                         }
