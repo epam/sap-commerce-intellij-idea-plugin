@@ -19,13 +19,13 @@
 package sap.commerce.toolset.project.configurator
 
 import com.intellij.notification.NotificationType
+import com.intellij.openapi.application.edtWriteAction
 import com.intellij.openapi.diagnostic.thisLogger
 import com.intellij.openapi.externalSystem.service.project.IdeModifiableModelsProviderImpl
 import com.intellij.openapi.project.DumbService
 import com.intellij.openapi.project.Project
 import com.intellij.platform.ide.progress.withBackgroundProgress
 import com.intellij.platform.util.progress.reportProgressScope
-import com.intellij.util.application
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.collectIndexed
 import sap.commerce.toolset.Notifications
@@ -60,7 +60,7 @@ class ProjectPostImportBulkConfigurator : ProjectImportConfigurator {
         }
     }
 
-    private fun configureLegacy(context: ProjectPostImportContext) {
+    private suspend fun configureLegacy(context: ProjectPostImportContext) {
         val legacyWorkspace = IdeModifiableModelsProviderImpl(context.project)
         val edtActions = mutableListOf<() -> Unit>()
 
@@ -75,11 +75,9 @@ class ProjectPostImportBulkConfigurator : ProjectImportConfigurator {
         }
 
         // Save legacy workspace (facets, javadocs, etc.)
-        application.invokeAndWait {
-            application.runWriteAction {
-                edtActions.forEach { it.invoke() }
-                legacyWorkspace.commit()
-            }
+        edtWriteAction {
+            edtActions.forEach { it.invoke() }
+            legacyWorkspace.commit()
         }
     }
 

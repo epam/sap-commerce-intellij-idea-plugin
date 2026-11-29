@@ -32,7 +32,7 @@ class LocalServerRunConfigurationWhenSmartConfigurator : ProjectImportWhenSmartC
         get() = "Run Configurations - Local SAP CX"
 
     override suspend fun configure(context: ProjectPostImportContext) {
-        val runManager = RunManager.getInstance(context.project)
+        val runManager = RunManager.getInstanceAsync(context.project)
         val configurationName = i18n("hybris.project.run.configuration.localserver")
 
         if (runManager.findConfigurationByName(configurationName) != null) return

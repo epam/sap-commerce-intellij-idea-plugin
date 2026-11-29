@@ -21,8 +21,6 @@ package sap.commerce.toolset.java.decompilation.configurator
 import com.intellij.java.workspace.entities.javaSourceRoots
 import com.intellij.notification.NotificationType
 import com.intellij.openapi.application.EDT
-import com.intellij.openapi.application.ModalityState
-import com.intellij.openapi.application.asContextElement
 import com.intellij.openapi.application.readAction
 import com.intellij.openapi.diagnostic.thisLogger
 import com.intellij.openapi.fileEditor.impl.LoadTextUtil
@@ -87,9 +85,14 @@ class DecompileOotbBinariesConfigurator : ProjectPostImportConfigurator {
                             async(Dispatchers.IO) {
                                 progress.itemStep("Decompiling ${decompileContext.jar.name}") {
                                     checkCanceled()
-                                    runCatching { decompileJar(decompileContext) }
-                                        .onFailure { logger.warn("Decompilation failed for ${decompileContext.jar.name}", it) }
-                                        .getOrElse { JarDecompileResult.Failed }
+                                    try {
+                                        decompileJar(decompileContext)
+                                    } catch (e: CancellationException) {
+                                        throw e
+                                    } catch (e: Throwable) {
+                                        logger.warn("Decompilation failed for ${decompileContext.jar.name}", e)
+                                        JarDecompileResult.Failed
+                                    }
                                 }
                             }
                         }.awaitAll()
@@ -105,9 +108,7 @@ class DecompileOotbBinariesConfigurator : ProjectPostImportConfigurator {
         val decompilerService = DecompilerService.getInstance()
         if (decompilerService.isConsentGranted()) return true
 
-        val result = withContext(Dispatchers.EDT + ModalityState.defaultModalityState().asContextElement()) {
-            decompilerService.ensureConsentAccepted()
-        }
+        val result = withContext(Dispatchers.EDT) { decompilerService.ensureConsentAccepted() }
 
         return when (result) {
             DecompilerConsent.Accepted -> true
@@ -213,18 +214,19 @@ class DecompileOotbBinariesConfigurator : ProjectPostImportConfigurator {
                         }
 
                         it.indeterminateStep("Decompiling class: $entryName") {
-                            val source = runCatching {
+                            val source = try {
                                 readAction {
                                     jarRoot.findFileByRelativePath(entryName)
                                         ?.let { LoadTextUtil.loadText(it) }
                                         ?: return@readAction null
                                 }
+                            } catch (e: CancellationException) {
+                                throw e
+                            } catch (e: Throwable) {
+                                failedCount++
+                                logger.debug("Failed to decompile ${jarPath.fileName}!/$entryName due: ${e.message}")
+                                null
                             }
-                                .onFailure {
-                                    failedCount++
-                                    logger.debug("Failed to decompile ${jarPath.fileName}!/$entryName due: ${it.message}")
-                                }
-                                .getOrNull()
 
                             if (source != null) {
                                 val outFile = outputRoot.resolve(entryName.removeSuffix(".class") + ".java")

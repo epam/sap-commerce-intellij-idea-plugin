@@ -24,11 +24,7 @@ import com.intellij.ide.util.PsiNavigationSupport
 import com.intellij.openapi.Disposable
 import com.intellij.openapi.actionSystem.ActionUpdateThread
 import com.intellij.openapi.actionSystem.AnActionEvent
-import com.intellij.openapi.application.EDT
-import com.intellij.openapi.application.ModalityState
-import com.intellij.openapi.application.ReadConstraint
-import com.intellij.openapi.application.constrainedReadAction
-import com.intellij.openapi.application.readAction
+import com.intellij.openapi.application.*
 import com.intellij.openapi.editor.Editor
 import com.intellij.openapi.editor.ScrollType
 import com.intellij.openapi.editor.event.CaretEvent
@@ -52,23 +48,13 @@ import com.intellij.psi.SmartPointerManager
 import com.intellij.psi.SmartPsiElementPointer
 import com.intellij.ui.EditorNotificationPanel
 import com.intellij.ui.components.ActionLink
-import com.intellij.ui.dsl.builder.AlignX
-import com.intellij.ui.dsl.builder.BottomGap
-import com.intellij.ui.dsl.builder.RightGap
-import com.intellij.ui.dsl.builder.actionButton
-import com.intellij.ui.dsl.builder.panel
+import com.intellij.ui.dsl.builder.*
 import com.intellij.ui.dsl.gridLayout.UnscaledGaps
-import com.intellij.util.application
 import com.intellij.util.ui.JBUI
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
+import kotlinx.coroutines.*
 import kotlinx.coroutines.channels.Channel
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.receiveAsFlow
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import sap.commerce.toolset.HybrisIcons
 import sap.commerce.toolset.i18n
 import sap.commerce.toolset.impex.psi.ImpExValueLine
@@ -76,19 +62,12 @@ import sap.commerce.toolset.typeSystem.meta.TSGlobalMetaModel
 import sap.commerce.toolset.typeSystem.meta.TSMetaModelStateService
 import sap.commerce.toolset.typeSystem.meta.TSModificationTracker
 import sap.commerce.toolset.typeSystem.meta.event.TSMetaModelChangeListener
-import sap.commerce.toolset.ui.CollapseEdge
-import sap.commerce.toolset.ui.collapseButton
-import sap.commerce.toolset.ui.header
-import sap.commerce.toolset.ui.inlineBanner
-import sap.commerce.toolset.ui.scrollPanel
+import sap.commerce.toolset.ui.*
 import java.awt.BorderLayout
 import java.awt.KeyboardFocusManager
 import java.util.concurrent.atomic.AtomicBoolean
-import javax.swing.JComponent
-import javax.swing.JLabel
-import javax.swing.JPanel
-import javax.swing.LayoutFocusTraversalPolicy
-import javax.swing.ScrollPaneConstants
+import javax.swing.*
+import kotlin.time.Duration.Companion.milliseconds
 
 /**
  * Displays the value line under the caret of the [editor] as a list of the fields, one per column of the header.
@@ -159,12 +138,12 @@ class ImpExRowModePanel(
 
         // the icons of the types are not available until the type system is calculated
         project.messageBus.connect(this).subscribe(TSMetaModelChangeListener.TOPIC, object : TSMetaModelChangeListener {
-            override fun onChanged(newState: TSGlobalMetaModel) = requestRefresh(force = true)
+            override fun onChanged(globalMetaModel: TSGlobalMetaModel) = requestRefresh(force = true)
         })
 
         refreshJob = coroutineScope.launch {
             refreshRequests.receiveAsFlow().collectLatest { delayMs ->
-                delay(delayMs)
+                delay(delayMs.milliseconds)
                 refresh()
             }
         }
@@ -310,7 +289,9 @@ class ImpExRowModePanel(
         // the fields are focusable once they are displayed
         restoreFocusIndex
             ?.let { fields.getOrNull(it) }
-            ?.let { field -> application.invokeLater({ field.requestFocus() }, ModalityState.stateForComponent(component)) }
+            ?.let { field ->
+                coroutineScope.launch(Dispatchers.EDT + ModalityState.stateForComponent(component).asContextElement()) { field.requestFocus() }
+            }
 
         displayedState = state
     }

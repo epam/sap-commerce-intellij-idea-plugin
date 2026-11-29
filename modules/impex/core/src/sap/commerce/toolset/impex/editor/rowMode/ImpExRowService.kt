@@ -27,14 +27,18 @@ import com.intellij.openapi.vfs.VirtualFile
 import com.intellij.psi.PsiElement
 import com.intellij.psi.PsiFile
 import com.intellij.psi.PsiPolyVariantReference
+import com.intellij.psi.PsiWhiteSpace
 import com.intellij.psi.SmartPsiElementPointer
 import com.intellij.psi.util.PsiTreeUtil
 import com.intellij.psi.util.childrenOfType
+import com.intellij.psi.util.elementType
+import com.intellij.util.asSafely
 import sap.commerce.toolset.HybrisConstants
 import sap.commerce.toolset.HybrisIcons
 import sap.commerce.toolset.i18n
 import sap.commerce.toolset.impex.psi.ImpExFullHeaderParameter
 import sap.commerce.toolset.impex.psi.ImpExMacroDeclaration
+import sap.commerce.toolset.impex.psi.ImpExTypes
 import sap.commerce.toolset.impex.psi.ImpExValueLine
 import sap.commerce.toolset.typeSystem.TSConstants
 import sap.commerce.toolset.typeSystem.meta.TSMetaModelAccess
@@ -56,24 +60,24 @@ class ImpExRowService(private val project: Project) {
     // ------------------------------------------
 
     /**
-     * The value line the offset belongs to, including the end of the line and the trailing whitespaces,
-     * which are not a part of the line, but the caret is placed there after the last value of the line.
+     * The value line the offset belongs to, including the leading whitespaces, the trailing whitespaces and the end of the line,
+     * which are not a part of the line, but the caret is placed there before the first and after the last value of the line.
      */
     fun findValueLine(file: PsiFile, offset: Int): ImpExValueLine? {
-        valueLineAt(file, offset)?.let { return it }
+        // there is no element at the end of the file
+        val element = file.findElementAt(offset)
+            ?: offset.takeIf { it > 0 }?.let { file.findElementAt(it - 1) }
+            ?: return null
 
-        val text = file.viewProvider.contents
-        if (offset <= 0 || offset > text.length) return null
-        if (offset < text.length && text[offset] != '\n' && text[offset] != '\r') return null
+        PsiTreeUtil.getParentOfType(element, ImpExValueLine::class.java, false)?.let { return it }
 
-        var lastLineOffset = offset
-        while (lastLineOffset > 0 && (text[lastLineOffset - 1] == ' ' || text[lastLineOffset - 1] == '\t')) lastLineOffset--
-
-        return if (lastLineOffset > 0) valueLineAt(file, lastLineOffset - 1) else null
+        // the whitespaces around the line are the siblings of the line, not a part of it
+        return when {
+            element is PsiWhiteSpace -> element.nextSibling.asSafely<ImpExValueLine>() ?: element.prevSibling.asSafely<ImpExValueLine>()
+            element.elementType == ImpExTypes.CRLF -> PsiTreeUtil.skipWhitespacesBackward(element).asSafely<ImpExValueLine>()
+            else -> null
+        }
     }
-
-    private fun valueLineAt(file: PsiFile, offset: Int): ImpExValueLine? = file.findElementAt(offset)
-        ?.let { PsiTreeUtil.getParentOfType(it, ImpExValueLine::class.java, false) }
 
     fun resolve(valueLine: ImpExValueLine): ImpExRow? {
         val headerLine = valueLine.headerLine ?: return null

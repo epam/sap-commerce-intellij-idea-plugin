@@ -44,11 +44,7 @@ import com.intellij.util.io.HttpRequests
 import com.intellij.util.io.delete
 import kotlinx.coroutines.*
 import sap.commerce.toolset.Notifications
-import sap.commerce.toolset.java.jarFinder.LibraryRootLookup
-import sap.commerce.toolset.java.jarFinder.LibraryRootLookupCache
-import sap.commerce.toolset.java.jarFinder.LibraryRootLookupScope
-import sap.commerce.toolset.java.jarFinder.LibraryRootLookupService
-import sap.commerce.toolset.java.jarFinder.LibraryRootType
+import sap.commerce.toolset.java.jarFinder.*
 import sap.commerce.toolset.project.ProjectConstants
 import sap.commerce.toolset.project.configurator.ProjectPostImportConfigurator
 import sap.commerce.toolset.project.context.ProjectPostImportContext
@@ -61,6 +57,7 @@ import java.nio.file.Path
 import kotlin.io.path.Path
 import kotlin.io.path.name
 import kotlin.io.path.nameWithoutExtension
+import kotlin.time.Duration.Companion.milliseconds
 
 class JavaLibrarySourcesConfigurator : ProjectPostImportConfigurator {
 
@@ -356,7 +353,7 @@ class JavaLibrarySourcesConfigurator : ProjectPostImportConfigurator {
                 throw e
             }
 
-            delay(currentDelay)
+            delay(currentDelay.milliseconds)
             currentDelay = (currentDelay * factor).toLong().coerceAtMost(maxDelayMs)
         }
 

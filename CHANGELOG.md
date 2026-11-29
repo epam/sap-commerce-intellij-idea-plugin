@@ -3,6 +3,9 @@
 <cite>Release contributors</code>
 - 1 PR(s) by [Mykhailo Lytvyn](https://github.com/epam/sap-commerce-intellij-idea-plugin/pulls?q=milestone%3A2026.3.4+author%3Amlytvyn+is%3Apr)
 
+### `ImpEx` enhancements
+- Display the row in the In-Editor Row Mode when the caret is placed in the indentation of the value line
+
 ### `Java` enhancements
 - Do not fail the dynamic attribute inlay hint while the Type System is being calculated [#2065](https://github.com/epam/sap-commerce-intellij-idea-plugin/pull/2065)
 
