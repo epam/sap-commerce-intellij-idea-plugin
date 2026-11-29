@@ -1,10 +1,10 @@
 ## [2026.3.4]
 
 <cite>Release contributors</code>
-- 2 PR(s) by [Mykhailo Lytvyn](https://github.com/epam/sap-commerce-intellij-idea-plugin/pulls?q=milestone%3A2026.3.4+author%3Amlytvyn+is%3Apr)
+- 3 PR(s) by [Mykhailo Lytvyn](https://github.com/epam/sap-commerce-intellij-idea-plugin/pulls?q=milestone%3A2026.3.4+author%3Amlytvyn+is%3Apr)
 
 ### `ImpEx` enhancements
-- Make the folding, the inlay hints, the unique value inspection and the properties lookup faster in the large files
+- Make the folding, the inlay hints, the unique value inspection and the properties lookup faster in the large files [#2068](https://github.com/epam/sap-commerce-intellij-idea-plugin/pull/2068)
 - Display the row in the In-Editor Row Mode when the caret is placed in the indentation of the value line [#2066](https://github.com/epam/sap-commerce-intellij-idea-plugin/pull/2066)
 
 ### `Java` enhancements
