@@ -17,8 +17,8 @@
  */
 package sap.commerce.toolset.impex.lang.folding
 
-import com.intellij.psi.util.PsiElementFilter
 import com.intellij.util.application
+import sap.commerce.toolset.impex.lang.folding.util.AbstractImpExFoldingFilter
 import sap.commerce.toolset.impex.lang.folding.util.ImpExSimpleFoldingBlocksFilter
 import sap.commerce.toolset.impex.lang.folding.util.ImpExSmartFoldingBlocksFilter
 import sap.commerce.toolset.impex.settings.ImpExFoldingSettings
@@ -29,7 +29,7 @@ class ImpExPsiElementFilterFactory private constructor() {
     }
 
     companion object {
-        fun getPsiElementFilter(): PsiElementFilter = if (isUseSmartFolding())
+        fun getPsiElementFilter(): AbstractImpExFoldingFilter = if (isUseSmartFolding())
             application.getService(ImpExSmartFoldingBlocksFilter::class.java)
         else
             application.getService(ImpExSimpleFoldingBlocksFilter::class.java)

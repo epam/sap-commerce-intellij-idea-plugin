@@ -1,6 +1,6 @@
 /*
  * This file is part of "SAP Commerce Developers Toolset" plugin for IntelliJ IDEA.
- * Copyright (C) 2019-2025 EPAM Systems <hybrisideaplugin@epam.com> and contributors
+ * Copyright (C) 2019-2026 EPAM Systems <hybrisideaplugin@epam.com> and contributors
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Lesser General Public License as
@@ -18,23 +18,26 @@
 package sap.commerce.toolset.impex.lang.folding.util
 
 import com.intellij.psi.PsiElement
-import com.intellij.psi.util.PsiElementFilter
 
-abstract class AbstractImpExFoldingFilter : PsiElementFilter {
-
-    override fun isAccepted(element: PsiElement) = isFoldable(element)
-        && isNotFoldableParent(element)
+abstract class AbstractImpExFoldingFilter {
 
     internal abstract fun isFoldable(element: PsiElement): Boolean
 
-    private fun isNotFoldableParent(element: PsiElement): Boolean {
-        var parent = element.parent
-        while (null != parent) {
-            if (isFoldable(parent)) {
-                return false
-            }
-            parent = parent.parent
+    /**
+     * The outermost foldable elements of the tree in the order of the declaration, an element nested into a foldable one is folded together with it.
+     */
+    internal fun collectFoldable(root: PsiElement): List<PsiElement> = buildList { collectFoldable(root, this) }
+
+    private fun collectFoldable(element: PsiElement, result: MutableList<PsiElement>) {
+        if (isFoldable(element)) {
+            result.add(element)
+            return
         }
-        return true
+
+        var child = element.firstChild
+        while (child != null) {
+            collectFoldable(child, result)
+            child = child.nextSibling
+        }
     }
 }

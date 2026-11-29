@@ -97,16 +97,12 @@ class PropertyService(private val project: Project, private val coroutineScope: 
     fun findProperty(query: String): String? = findAllProperties()[query]
 
     fun findAutoCompleteProperties(query: String): List<IProperty> = application.runReadAction<List<IProperty>> {
-        findAllIProperties()
-            .filter { it.key != null && it.key!!.contains(query) || query.isBlank() }
+        if (query.isBlank()) findAllIProperties()
+        else findPropertiesSnapshot().withKeyContaining(query)
     }
 
     fun findMacroProperty(query: String): IProperty? = application.runReadAction<IProperty?> {
-        findAllIProperties()
-            .takeIf { it.isNotEmpty() }
-            ?.filter { it.key != null && query.contains(it.key!!) || query.isBlank() }
-            ?.takeIf { it.isNotEmpty() }
-            ?.reduce { one, two -> if (one.key!!.length > two.key!!.length) one else two }
+        findPropertiesSnapshot().withLongestKeyContainedIn(query)
     }
 
     fun findAllProperties(): Map<String, String> = application.runReadAction<Map<String, String>> {
@@ -131,12 +127,14 @@ class PropertyService(private val project: Project, private val coroutineScope: 
         ?.contentRoots
         ?.firstOrNull { it.findChild(ProjectConstants.File.EXTENSIONS_XML) != null }
 
-    private fun findAllIProperties(): List<IProperty> = CachedValuesManager.getManager(project).getCachedValue(project, CACHE_KEY, {
+    private fun findAllIProperties(): List<IProperty> = findPropertiesSnapshot().properties
+
+    private fun findPropertiesSnapshot(): PropertiesSnapshot = CachedValuesManager.getManager(project).getCachedValue(project, CACHE_KEY, {
         val result = LinkedHashMap<String, IProperty>()
         val configModule = project.yModule(EiConstants.Extension.CONFIG)
-            ?: return@getCachedValue CachedValueProvider.Result.create(emptyList(), ModificationTracker.NEVER_CHANGED)
+            ?: return@getCachedValue CachedValueProvider.Result.create(PropertiesSnapshot.EMPTY, ModificationTracker.NEVER_CHANGED)
         val platformModule = project.yModule(EiConstants.Extension.PLATFORM)
-            ?: return@getCachedValue CachedValueProvider.Result.create(emptyList(), ModificationTracker.NEVER_CHANGED)
+            ?: return@getCachedValue CachedValueProvider.Result.create(PropertiesSnapshot.EMPTY, ModificationTracker.NEVER_CHANGED)
         val scope = createSearchScope(configModule, platformModule)
         var envPropsFile: PropertiesFile? = null
         var advancedPropsFile: PropertiesFile? = null
@@ -172,7 +170,7 @@ class PropertyService(private val project: Project, private val coroutineScope: 
             .toTypedArray()
             .ifEmpty { ModificationTracker.EVER_CHANGED }
 
-        CachedValueProvider.Result.create(result.values.toList(), dependencies)
+        CachedValueProvider.Result.create(PropertiesSnapshot(result.values.toList()), dependencies)
     }, false)
 
     private fun addEnvironmentProperties(properties: MutableMap<String, String>) {
@@ -286,7 +284,7 @@ class PropertyService(private val project: Project, private val coroutineScope: 
     }
 
     companion object {
-        private val CACHE_KEY = Key.create<CachedValue<List<IProperty>>>("sap.commerce.toolset.propertiesCache")
+        private val CACHE_KEY = Key.create<CachedValue<PropertiesSnapshot>>("sap.commerce.toolset.propertiesCache")
 
         @JvmStatic
         fun getInstance(project: Project): PropertyService = project.service()

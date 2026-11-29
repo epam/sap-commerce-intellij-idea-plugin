@@ -23,10 +23,10 @@ import com.intellij.codeInspection.ProblemsHolder
 import com.intellij.psi.PsiElement
 import com.intellij.psi.util.PsiTreeUtil
 import sap.commerce.toolset.impex.constants.modifier.AttributeModifier
-import sap.commerce.toolset.impex.psi.ImpExFile
 import sap.commerce.toolset.impex.psi.ImpExFullHeaderParameter
 import sap.commerce.toolset.impex.psi.ImpExHeaderLine
 import sap.commerce.toolset.impex.psi.ImpExTypes
+import sap.commerce.toolset.impex.psi.ImpExValueLine
 import sap.commerce.toolset.psi.PsiTreeUtilExt
 
 fun notKeyAttributesList(fullParametersList: List<ImpExFullHeaderParameter>) = fullParametersList.filterNot { it.isUnique }
@@ -50,10 +50,11 @@ fun createDataTable(dataMap: Map<String, List<PsiElement?>>, distinctCommonAttrs
 
 fun createRows(countRows: Int, countKeyAttrs: Int, dataMap: Map<String, List<PsiElement?>>): MutableList<Key> {
     val keyRows = mutableListOf<Key>()
+    val entries = dataMap.entries.toList()
     for (i in 0 until countRows) {
         val k = mutableListOf<PsiElement?>()
         for (y in 0 until countKeyAttrs) {
-            val entry = dataMap.entries.toList()[y]
+            val entry = entries[y]
             if ((entry.value as List<*>).isNotEmpty() && entry.value.size > i) {
                 k.add(entry.value[i])
             }
@@ -121,57 +122,49 @@ class DataTable(private val keyRows: List<Key>, private val attrs: List<String>,
     }
 
     private fun analyzeProblems() {
+        // the candidates do not depend on the key row, only the value line does, so they are resolved once per attribute
+        val candidatesByAttribute = attrs.associateWith { attribute -> findCandidates(attribute).groupBy { it.valueLine } }
+
         keyRows.forEach { keyValue ->
             val bitSet = ByteArray(attrs.size)
 
             val row = Row(keyValue, bitSet, arrayOfNulls(attrs.size))
-            attrs.forEach { av ->
-                val valueGroups =
-                    attrsValues
-                        .asSequence()
-                        .filter { it.text == av }
-                        .filter { hasNoAppendModeModifier(it) }
-                        .flatMap { it.valueGroups }
-                        .filter { it.value != null }
-                        .filter {
-                            PsiTreeUtilExt.getLeafsOfAnyElementType(
-                                it.value!!,
-                                ImpExTypes.COLLECTION_APPEND_PREFIX,
-                                ImpExTypes.COLLECTION_REMOVE_PREFIX,
-                                ImpExTypes.COLLECTION_MERGE_PREFIX
-                            ).isEmpty()
-                        }
-                        .filter { valueGroup ->
-                            val commonContext = keyValue.keys.find { it != null }
-                                ?.let { PsiTreeUtil.findCommonContext(it, valueGroup) }
-                            commonContext != null && commonContext !is ImpExFile
-                        }
-                        .toList()
+            val keyValueLine = keyValue.keys.find { it != null }
+                ?.let { PsiTreeUtil.getParentOfType(it, ImpExValueLine::class.java, false) }
 
-                if (valueGroups.isNotEmpty()) {
-                    valueGroups.forEach { valueGroup ->
-                        if (valueGroup == null) {
-                            val indexOf = attrs.indexOfFirst { s -> s == av }
-                            if (indexOf > -1) {
-                                bitSet[indexOf] = 0
-                                row.valueGroup[indexOf] = null
-                            }
-                        } else {
-                            valueGroup.fullHeaderParameter
-                                ?.let { headerParameter ->
-                                    val indexOf = attrs.indexOfFirst { headerParameter.text == it }
-                                    if (indexOf > -1) {
-                                        bitSet[indexOf] = 1
-                                        row.valueGroup[indexOf] = valueGroup
-                                    }
+            if (keyValueLine != null) {
+                attrs.forEach { av ->
+                    candidatesByAttribute[av]?.get(keyValueLine)?.forEach { valueGroup ->
+                        valueGroup.fullHeaderParameter
+                            ?.let { headerParameter ->
+                                val indexOf = attrs.indexOfFirst { headerParameter.text == it }
+                                if (indexOf > -1) {
+                                    bitSet[indexOf] = 1
+                                    row.valueGroup[indexOf] = valueGroup
                                 }
-                        }
+                            }
                     }
                 }
             }
             rows.add(row)
         }
     }
+
+    private fun findCandidates(attribute: String) = attrsValues
+        .asSequence()
+        .filter { it.text == attribute }
+        .filter { hasNoAppendModeModifier(it) }
+        .flatMap { it.valueGroups }
+        .filter { it.value != null }
+        .filter {
+            PsiTreeUtilExt.getLeafsOfAnyElementType(
+                it.value!!,
+                ImpExTypes.COLLECTION_APPEND_PREFIX,
+                ImpExTypes.COLLECTION_REMOVE_PREFIX,
+                ImpExTypes.COLLECTION_MERGE_PREFIX
+            ).isEmpty()
+        }
+        .toList()
 
     private fun hasNoAppendModeModifier(headerParameter: ImpExFullHeaderParameter) = !headerParameter.modifiersList
         .flatMap { it.attributeList }

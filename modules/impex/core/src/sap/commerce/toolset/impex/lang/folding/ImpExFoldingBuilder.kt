@@ -22,7 +22,6 @@ import com.intellij.lang.folding.FoldingDescriptor
 import com.intellij.openapi.editor.Document
 import com.intellij.openapi.editor.FoldingGroup
 import com.intellij.psi.PsiElement
-import com.intellij.psi.SyntaxTraverser
 import sap.commerce.toolset.impex.utils.ImpExPsiUtils
 
 class ImpExFoldingBuilder : AbstractImpExFoldingBuilder() {
@@ -30,9 +29,7 @@ class ImpExFoldingBuilder : AbstractImpExFoldingBuilder() {
     override fun buildFoldRegionsInternal(psi: PsiElement, document: Document, quick: Boolean): Array<FoldingDescriptor> {
         val filter = ImpExPsiElementFilterFactory.getPsiElementFilter()
 
-        val psiElements = SyntaxTraverser.psiTraverser(psi)
-            .filter { filter.isAccepted(it) }
-            .toList()
+        val psiElements = filter.collectFoldable(psi)
 
         var currentLineGroup = FoldingGroup.newGroup(GROUP_NAME)
 

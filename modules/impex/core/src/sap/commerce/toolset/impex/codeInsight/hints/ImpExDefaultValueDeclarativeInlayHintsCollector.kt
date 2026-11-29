@@ -28,8 +28,8 @@ import sap.commerce.toolset.impex.psi.ImpExValueGroup
 class ImpExDefaultValueDeclarativeInlayHintsCollector : SharedBypassCollector {
 
     override fun collectFromElement(element: PsiElement, sink: InlayTreeSink) {
-        if (!element.isValid || element.project.isDefault) return
         if (element !is ImpExValueGroup) return
+        if (!element.isValid || element.project.isDefault) return
         if (element.value != null) return
 
         val defaultValue = element.resolveValue()

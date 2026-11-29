@@ -37,9 +37,10 @@ import javax.swing.Icon
 class ImpExDataEditModeLineMarkerProvider : LineMarkerProvider {
 
     override fun getLineMarkerInfo(element: PsiElement): LineMarkerInfo<*>? {
+        // called for every element of the file, the plugin lookup is only worth it for the header lines
+        if (element !is ImpExHeaderLine) return null
         if (Plugin.DATABASE.isDisabled()) return null
         if (Plugin.GRID.isDisabled()) return null
-        if (element !is ImpExHeaderLine) return null
 
         return ImpExLineMarkerInfo(
             element.anyHeaderMode.firstLeaf(),

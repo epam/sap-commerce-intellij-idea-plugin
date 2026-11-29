@@ -23,7 +23,6 @@ import com.intellij.openapi.editor.Editor
 import com.intellij.openapi.fileEditor.FileEditorManager
 import com.intellij.psi.PsiElement
 import com.intellij.psi.PsiFile
-import com.intellij.util.asSafely
 import sap.commerce.toolset.impex.editor.ImpExSplitEditor
 import sap.commerce.toolset.impex.psi.ImpExMacroDeclaration
 import sap.commerce.toolset.isNotHybrisProject
@@ -41,12 +40,11 @@ class ImpExParameterInlayHintProvider : InlayHintsProvider {
 
     private class ImpExInlayHintsCollector(private val splitEditor: ImpExSplitEditor) : SharedBypassCollector {
         override fun collectFromElement(element: PsiElement, sink: InlayTreeSink) {
+            if (element !is ImpExMacroDeclaration) return
             if (!element.isValid || element.project.isDefault) return
             if (!splitEditor.inEditorParameters) return
 
-            element
-                .asSafely<ImpExMacroDeclaration>()
-                ?.let { splitEditor.virtualParameter(it) }
+            splitEditor.virtualParameter(element)
                 ?.let {
                     sink.addPresentation(
                         position = InlineInlayPosition(element.textRange.endOffset, true),
