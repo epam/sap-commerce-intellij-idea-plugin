@@ -1,3 +1,8 @@
+## [2026.3.4]
+
+### `Java` enhancements
+- Do not fail the dynamic attribute inlay hint while the Type System is being calculated
+
 ## [2026.3.3]
 
 <cite>Release contributors</code>
