@@ -558,6 +558,15 @@ object HybrisIcons {
         val AGENT_GEMINI = getIcon("/icons/ai/agent-gemini.svg")
         val AGENT_JUNIE = getIcon("/icons/ai/agent-junie.svg")
         val AGENT_CURSOR = getIcon("/icons/ai/agent-cursor.svg")
+        val AGENT_WINDSURF = getIcon("/icons/ai/agent-windsurf.svg")
+        val AGENT_COPILOT = getIcon("/icons/ai/agent-copilot.svg")
+        val AGENT_CLINE = getIcon("/icons/ai/agent-cline.svg")
+        val AGENT_CONTINUE = getIcon("/icons/ai/agent-continue.svg")
+        val AGENT_CODEX = getIcon("/icons/ai/agent-codex.svg")
+        val AGENT_AMAZON_Q = getIcon("/icons/ai/agent-amazonq.svg")
+        val AGENT_ROO = getIcon("/icons/ai/agent-roo.svg")
+        val AGENT_AIDER = getIcon("/icons/ai/agent-aider.svg")
+        val AGENT_TABNINE = getIcon("/icons/ai/agent-tabnine.svg")
     }
 
     object Actions {

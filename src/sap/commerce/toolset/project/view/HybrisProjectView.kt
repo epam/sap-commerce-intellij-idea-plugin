@@ -26,9 +26,12 @@ import com.intellij.openapi.project.DumbAware
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.roots.ModuleRootManager
 import com.intellij.openapi.roots.ProjectRootManager
+import com.intellij.openapi.vfs.LocalFileSystem
 import com.intellij.openapi.vfs.VirtualFile
+import com.intellij.psi.PsiManager
 import com.intellij.ui.SimpleTextAttributes
 import com.intellij.util.asSafely
+import sap.commerce.toolset.directory
 import sap.commerce.toolset.HybrisConstants
 import sap.commerce.toolset.HybrisIcons
 import sap.commerce.toolset.ccv2.CCv2Constants
@@ -86,6 +89,10 @@ open class HybrisProjectView(val project: Project) : TreeStructureProvider, Dumb
         }
 
         replaceModuleGroupNodes(children)
+
+        if (parent is YProjectViewModuleGroupNode) {
+            addAiNodesToGroup(children, settings)
+        }
 
         val newChildren = children
             .filter { isNodeVisible(parent, it) }
@@ -173,6 +180,28 @@ open class HybrisProjectView(val project: Project) : TreeStructureProvider, Dumb
                 ?.let { nodes.set(i, it) }
 
         }
+    }
+
+    private fun addAiNodesToGroup(
+        children: MutableCollection<AbstractTreeNode<*>>,
+        settings: ViewSettings?,
+    ) {
+        val groupDir = children
+            .filterIsInstance<PsiDirectoryNode>()
+            .firstNotNullOfOrNull { it.virtualFile?.parent }
+            ?: children
+                .filterIsInstance<AbstractModuleNode>()
+                .firstNotNullOfOrNull { ModuleRootManager.getInstance(it.value).contentRoots.firstOrNull()?.parent }
+            ?: return
+
+        val projectBaseDir = project.directory
+            ?.let { LocalFileSystem.getInstance().findFileByPath(it) }
+        if (groupDir == projectBaseDir) return
+
+        val psiManager = PsiManager.getInstance(project)
+        AiProjectViewHelper.collectAiNodes(groupDir, project, psiManager, settings)
+            .let { AiProjectViewHelper.wrapInAiGroupNode(it, project, settings) }
+            ?.let { children.add(it) }
     }
 
     private fun isNodeVisible(parent: AbstractTreeNode<*>, node: AbstractTreeNode<*>): Boolean {

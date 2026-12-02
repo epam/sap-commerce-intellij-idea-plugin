@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="16px" height="16px">
+    <rect x="1.5" y="2.5" width="13" height="11" rx="2" fill="none" stroke="#81C784" stroke-width="1.3"/>
+    <text x="4" y="10" font-family="monospace" font-size="7" font-weight="bold" fill="#81C784">$_</text>
+</svg>

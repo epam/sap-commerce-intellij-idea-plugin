@@ -159,6 +159,7 @@ object HybrisConstants {
     const val DEFAULT_EXTENSIONS_PATH_DEPTH = 10
 
     object Ai {
+        const val AI = ".ai"
         const val CLAUDE = ".claude"
         const val GEMINI = ".gemini"
         const val JUNIE = ".junie"
@@ -166,13 +167,37 @@ object HybrisConstants {
         const val AGENTS = ".agents"
         const val CODEMIE = ".codemie"
         const val ASSISTANT = ".aiassistant"
+        const val WINDSURF = ".windsurf"
+        const val CLINE = ".cline"
+        const val CONTINUE = ".continue"
+        const val CODEX = ".codex"
+        const val COPILOT = ".copilot"
+        const val ROO = ".roo"
+        const val AIDER = ".aider"
+        const val AMAZON_Q = ".amazonq"
+        const val TABNINE = ".tabnine"
 
         object MD {
             const val AGENTS = "AGENTS.md"
             const val GEMINI = "GEMINI.md"
             const val CLAUDE = "CLAUDE.md"
             const val CLAUDE_LOCAL = "CLAUDE.local.md"
+            const val COPILOT = "COPILOT.md"
+            const val COPILOT_INSTRUCTIONS = "copilot-instructions.md"
+            const val CODEX = "CODEX.md"
         }
+
+        object Rules {
+            const val CURSOR = ".cursorrules"
+            const val WINDSURF = ".windsurfrules"
+            const val CLINE = ".clinerules"
+            const val ROO = ".roorules"
+        }
+
+        val FILES = setOf(
+            MD.AGENTS, MD.GEMINI, MD.CLAUDE, MD.CLAUDE_LOCAL, MD.COPILOT, MD.COPILOT_INSTRUCTIONS, MD.CODEX,
+            Rules.CURSOR, Rules.WINDSURF, Rules.CLINE, Rules.ROO,
+        )
     }
 
     val DEFAULT_JUNK_FILE_NAMES = listOf(
