@@ -25,15 +25,12 @@ import com.intellij.openapi.module.ModuleUtilCore
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.roots.ProjectFileIndex
 import com.intellij.openapi.vfs.LocalFileSystem
-import com.intellij.openapi.vfs.VirtualFile
-import com.intellij.psi.PsiElement
 import com.intellij.psi.PsiManager
 import sap.commerce.toolset.HybrisConstants
-import sap.commerce.toolset.HybrisIcons
 import sap.commerce.toolset.directory
 import sap.commerce.toolset.project.ProjectConstants
+import sap.commerce.toolset.project.view.AiProjectViewHelper
 import sap.commerce.toolset.project.view.HybrisProjectViewDirectoryHelper
-import javax.swing.Icon
 
 // TODO: remove this class and migrate to new Workspace Model API
 class HybrisProjectViewProjectNode(project: Project, viewSettings: ViewSettings) : ProjectViewProjectNode(project, viewSettings) {
@@ -58,65 +55,32 @@ class HybrisProjectViewProjectNode(project: Project, viewSettings: ViewSettings)
                 val psiManager = PsiManager.getInstance(project)
                 val virtualFiles = baseDir.children
                 var projectFileIndex: ProjectFileIndex? = null
-                val aiNodes = mutableListOf<BasePsiNode<out PsiElement>>()
+
                 for (vf in virtualFiles) {
                     if (!vf.isDirectory) {
+                        if (HybrisConstants.Ai.FILES.contains(vf.name)) continue
+
                         if (projectFileIndex == null) {
                             projectFileIndex = ProjectFileIndex.getInstance(getProject())
                         }
                         if (projectFileIndex.getModuleForFile(vf, false) == null) {
                             val psiFile = psiManager.findFile(vf)
                             if (psiFile != null) {
-                                when (vf.name) {
-                                    HybrisConstants.Ai.MD.AGENTS -> aiFileNode(psiManager, vf)
-                                        ?.let { aiNodes.add(it) }
-
-                                    HybrisConstants.Ai.MD.GEMINI -> aiFileNode(psiManager, vf)
-                                        ?.let { aiNodes.add(it) }
-
-                                    HybrisConstants.Ai.MD.CLAUDE -> aiFileNode(psiManager, vf)
-                                        ?.let { aiNodes.add(it) }
-
-                                    HybrisConstants.Ai.MD.CLAUDE_LOCAL -> aiFileNode(psiManager, vf)
-                                        ?.let { aiNodes.add(it) }
-
-                                    else -> nodes.add(PsiFileNode(getProject(), psiFile, settings))
-                                }
+                                nodes.add(PsiFileNode(getProject(), psiFile, settings))
                             }
                         }
                     } else {
-                        when (vf.name) {
-                            ProjectConstants.Directory.GITHUB -> psiManager.findDirectory(vf)
+                        if (ProjectConstants.Directory.GITHUB == vf.name) {
+                            psiManager.findDirectory(vf)
                                 ?.let { PsiDirectoryNode(getProject(), it, settings) }
                                 ?.let { nodes.add(it) }
-
-                            HybrisConstants.Ai.CLAUDE -> aiDirectoryNode(psiManager, vf, HybrisIcons.AI.AGENT_CLAUDE)
-                                ?.let { aiNodes.add(it) }
-
-                            HybrisConstants.Ai.GEMINI -> aiDirectoryNode(psiManager, vf, HybrisIcons.AI.AGENT_GEMINI)
-                                ?.let { aiNodes.add(it) }
-
-                            HybrisConstants.Ai.JUNIE -> aiDirectoryNode(psiManager, vf, HybrisIcons.AI.AGENT_JUNIE)
-                                ?.let { aiNodes.add(it) }
-
-                            HybrisConstants.Ai.CURSOR -> aiDirectoryNode(psiManager, vf, HybrisIcons.AI.AGENT_CURSOR)
-                                ?.let { aiNodes.add(it) }
-
-                            HybrisConstants.Ai.AGENTS -> aiDirectoryNode(psiManager, vf, HybrisIcons.AI.AGENTS)
-                                ?.let { aiNodes.add(it) }
-
-                            HybrisConstants.Ai.CODEMIE -> aiDirectoryNode(psiManager, vf, HybrisIcons.AI.CODEMIE)
-                                ?.let { aiNodes.add(it) }
-
-                            HybrisConstants.Ai.ASSISTANT -> aiDirectoryNode(psiManager, vf, HybrisIcons.AI.ASSISTANT)
-                                ?.let { aiNodes.add(it) }
                         }
                     }
                 }
 
-                if (aiNodes.isNotEmpty()) {
-                    nodes.add(AiProjectViewNode(getProject(), aiNodes, settings))
-                }
+                AiProjectViewHelper.collectAiNodes(baseDir, getProject(), psiManager, settings)
+                    .let { AiProjectViewHelper.wrapInAiGroupNode(it, getProject(), settings) }
+                    ?.let { nodes.add(it) }
             }
 
         if (settings.isShowLibraryContents) {
@@ -124,10 +88,4 @@ class HybrisProjectViewProjectNode(project: Project, viewSettings: ViewSettings)
         }
         return nodes
     }
-
-    private fun aiDirectoryNode(psiManager: PsiManager, vf: VirtualFile, icon: Icon) = psiManager.findDirectory(vf)
-        ?.let { AiAgentPsiDirectoryNode(project, it, settings, icon) }
-
-    private fun aiFileNode(psiManager: PsiManager, vf: VirtualFile) = psiManager.findFile(vf)
-        ?.let { PsiFileNode(project, it, null) }
 }

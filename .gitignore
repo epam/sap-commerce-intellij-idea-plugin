@@ -1,5 +1,6 @@
 .DS_Store
 
+.idea/*.iml
 .idea/hybrisDeveloperSpecificProjectSettings.xml
 .idea/workspace.xml
 .idea/shelf

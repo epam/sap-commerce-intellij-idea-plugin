@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="16px" height="16px">
+    <rect x="1" y="2" width="14" height="12" rx="2" fill="none" stroke="#00BCD4" stroke-width="1.5"/>
+    <text x="8" y="10.5" font-family="monospace" font-size="7" font-weight="bold" fill="#00BCD4" text-anchor="middle">C&gt;</text>
+</svg>
