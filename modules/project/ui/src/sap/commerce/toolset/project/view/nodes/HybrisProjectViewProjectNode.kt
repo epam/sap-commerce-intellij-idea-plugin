@@ -79,7 +79,7 @@ class HybrisProjectViewProjectNode(project: Project, viewSettings: ViewSettings)
                 }
 
                 AiProjectViewHelper.collectAiNodes(baseDir, getProject(), psiManager, settings)
-                    .let { AiProjectViewHelper.wrapInAiGroupNode(it, getProject(), settings) }
+                    .let { AiProjectViewHelper.wrapInAiGroupNode(it, getProject(), settings, baseDir) }
                     ?.let { nodes.add(it) }
             }
 

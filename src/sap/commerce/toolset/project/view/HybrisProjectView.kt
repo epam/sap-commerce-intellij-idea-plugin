@@ -200,7 +200,7 @@ open class HybrisProjectView(val project: Project) : TreeStructureProvider, Dumb
 
         val psiManager = PsiManager.getInstance(project)
         AiProjectViewHelper.collectAiNodes(groupDir, project, psiManager, settings)
-            .let { AiProjectViewHelper.wrapInAiGroupNode(it, project, settings) }
+            .let { AiProjectViewHelper.wrapInAiGroupNode(it, project, settings, groupDir) }
             ?.let { children.add(it) }
     }
 

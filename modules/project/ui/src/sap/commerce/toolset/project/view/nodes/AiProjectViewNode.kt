@@ -30,10 +30,13 @@ import sap.commerce.toolset.i18n
 class AiProjectViewNode(
     project: Project,
     children: List<AbstractTreeNode<*>>,
-    viewSettings: ViewSettings?
+    viewSettings: ViewSettings?,
+    private val parentDirectory: VirtualFile,
 ) : ProjectViewNode<List<AbstractTreeNode<*>>>(project, children, viewSettings) {
 
     override fun getChildren(): Collection<AbstractTreeNode<*>> = this.value
+
+    override fun getVirtualFile(): VirtualFile = parentDirectory
 
     override fun contains(file: VirtualFile) = ProjectViewPane.canBeSelectedInProjectView(myProject, file)
 
