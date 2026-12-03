@@ -81,9 +81,10 @@ object AiProjectViewHelper {
         aiNodes: List<BasePsiNode<out PsiElement>>,
         project: Project,
         settings: ViewSettings?,
+        parentDirectory: VirtualFile,
     ): AiProjectViewNode? {
         if (aiNodes.isEmpty()) return null
-        return AiProjectViewNode(project, aiNodes, settings)
+        return AiProjectViewNode(project, aiNodes, settings, parentDirectory)
     }
 
     private fun aiDirectoryNode(

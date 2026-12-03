@@ -2,10 +2,11 @@
 
 <cite>Release contributors</code>
 - 5 PR(s) by [Mykhailo Lytvyn](https://github.com/epam/sap-commerce-intellij-idea-plugin/pulls?q=milestone%3A2026.3.4+author%3Amlytvyn+is%3Apr)
-- 1 PR(s) by [Dmytro Kryvenko](https://github.com/epam/sap-commerce-intellij-idea-plugin/pulls?q=milestone%3A2026.3.4+author%3Asnooppy+is%3Apr)
+- 2 PR(s) by [Dmytro Kryvenko](https://github.com/epam/sap-commerce-intellij-idea-plugin/pulls?q=milestone%3A2026.3.4+author%3Asnooppy+is%3Apr)
 
 ### `Project View` enhancements
 - Display AI-related configurations in module group project view [#2073](https://github.com/epam/sap-commerce-intellij-idea-plugin/pull/2073)
+- Allow creating files and directories under AI Capabilities group in project view [#2074](https://github.com/epam/sap-commerce-intellij-idea-plugin/pull/2074)
 
 ### `Type System` enhancements
 - Avoid the "Outdated stub in index" error while resolving the deployment type mappings [#2070](https://github.com/epam/sap-commerce-intellij-idea-plugin/pull/2070)
