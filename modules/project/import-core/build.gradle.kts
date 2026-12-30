@@ -41,6 +41,8 @@ dependencies {
     implementation(project(":project-localextensions"))
     implementation(project(":project-core"))
 
+    testImplementation(kotlin("test"))
+
     intellijPlatform {
         intellijIdea(properties("intellij.version")) {
             useInstaller = true
