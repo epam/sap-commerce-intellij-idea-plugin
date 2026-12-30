@@ -1,3 +1,11 @@
+## [2026.3.5]
+
+<cite>Release contributors</code>
+- 1 PR(s) by [Mykhailo Lytvyn](https://github.com/epam/sap-commerce-intellij-idea-plugin/pulls?q=milestone%3A2026.3.5+author%3Amlytvyn+is%3Apr)
+
+### `Project Import` enhancements
+- Respect the current VCS mappings during the project refresh, controlled by the new option in the Project Refresh dialog
+
 ## [2026.3.4]
 
 <cite>Release contributors</code>

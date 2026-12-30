@@ -19,10 +19,12 @@
 package sap.commerce.toolset.project.configurator
 
 import com.intellij.openapi.application.readAction
+import com.intellij.openapi.util.io.FileUtil
 import com.intellij.openapi.vcs.ProjectLevelVcsManager
 import com.intellij.openapi.vcs.VcsDirectoryMapping
 import com.intellij.openapi.vcs.roots.VcsRootDetector
 import com.intellij.openapi.vfs.VfsUtil
+import sap.commerce.toolset.directory
 import sap.commerce.toolset.project.context.ProjectPostImportContext
 
 class VersionControlSystemConfigurator : ProjectImportWhenSmartConfigurator {
@@ -39,7 +41,7 @@ class VersionControlSystemConfigurator : ProjectImportWhenSmartConfigurator {
             .mapNotNull { readAction { VfsUtil.findFile(it, true) } }
             .flatMap { rootDetector.detect(it) }
 
-        val directoryMappings = buildSet {
+        val detectedMappings = buildSet {
             addAll(rootDetector.detect())
             addAll(roots)
         }
@@ -48,6 +50,16 @@ class VersionControlSystemConfigurator : ProjectImportWhenSmartConfigurator {
 
                 VcsDirectoryMapping(vcsRoot.path.path, vcs.name)
             }
+
+        val directoryMappings = if (context.respectVcsMappings) {
+            val currentMappings = vcsManager.getDirectoryMappings()
+            val mappedDirectories = currentMappings
+                .map { if (it.isDefaultMapping) project.directory else it.directory }
+                .mapNotNull { it?.let(FileUtil::toSystemIndependentName) }
+                .toSet()
+
+            currentMappings + detectedMappings.filterNot { FileUtil.toSystemIndependentName(it.directory) in mappedDirectories }
+        } else detectedMappings
 
         vcsManager.setDirectoryMappings(directoryMappings)
     }

@@ -28,6 +28,7 @@ data class ProjectRefreshContext(
     val projectPath: Path,
     val importSettings: ProjectImportSettings,
     val removeExternalModules: Boolean,
+    val respectVcsMappings: Boolean = true,
 ) {
     val workspace = WorkspaceModel.getInstance(project)
 
@@ -36,6 +37,7 @@ data class ProjectRefreshContext(
         projectPath = projectPath,
         importSettings = this@ProjectRefreshContext.importSettings.mutable(),
         removeExternalModules = AtomicBooleanProperty(removeExternalModules),
+        respectVcsMappings = AtomicBooleanProperty(respectVcsMappings),
     )
 
     data class Mutable(
@@ -43,12 +45,14 @@ data class ProjectRefreshContext(
         val projectPath: Path,
         val importSettings: ProjectImportSettings.Mutable,
         val removeExternalModules: AtomicBooleanProperty,
+        val respectVcsMappings: AtomicBooleanProperty,
     ) {
         fun immutable() = ProjectRefreshContext(
             project = project,
             projectPath = projectPath,
             importSettings = importSettings.immutable(),
             removeExternalModules = removeExternalModules.get(),
+            respectVcsMappings = respectVcsMappings.get(),
         )
     }
 }
