@@ -38,6 +38,7 @@ data class ProjectPostImportContext(
     val rootDirectory: Path,
     val platformDirectory: Path,
     val refresh: Boolean,
+    val respectVcsMappings: Boolean,
     val settings: ProjectImportSettings,
     val storage: ImmutableEntityStorage,
 
@@ -97,6 +98,7 @@ data class ProjectPostImportContext(
             rootDirectory = context.rootDirectory,
             platformDirectory = context.platformDirectory,
             refresh = context.refresh,
+            respectVcsMappings = context.respectVcsMappings,
             settings = context.settings,
             modulesFilesDirectory = context.modulesFilesDirectory,
             sourceCodePath = context.sourceCodePath,

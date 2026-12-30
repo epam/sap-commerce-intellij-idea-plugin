@@ -90,6 +90,12 @@ class ProjectRefreshDialog(
 
             group(i18n("hybris.project.import.projectImportSettings.title")) {
                 row {
+                    checkBox(i18n("hybris.project.import.respectVcsMappings"))
+                        .bindSelected(refreshContext.respectVcsMappings)
+                    contextHelp(i18n("hybris.project.import.respectVcsMappings.help.description"))
+                }
+
+                row {
                     checkBox(i18n("hybris.import.wizard.import.useRealPathForModuleRoot.label"))
                         .bindSelected(refreshContext.importSettings.useRealPathForModuleRoot)
                     contextHelp(i18n("hybris.import.wizard.import.useRealPathForModuleRoot.description"))

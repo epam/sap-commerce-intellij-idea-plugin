@@ -23,6 +23,7 @@ import com.intellij.openapi.vcs.ProjectLevelVcsManager
 import com.intellij.openapi.vcs.VcsDirectoryMapping
 import com.intellij.openapi.vcs.roots.VcsRootDetector
 import com.intellij.openapi.vfs.VfsUtil
+import sap.commerce.toolset.directory
 import sap.commerce.toolset.project.context.ProjectPostImportContext
 
 class VersionControlSystemConfigurator : ProjectImportWhenSmartConfigurator {
@@ -39,7 +40,7 @@ class VersionControlSystemConfigurator : ProjectImportWhenSmartConfigurator {
             .mapNotNull { readAction { VfsUtil.findFile(it, true) } }
             .flatMap { rootDetector.detect(it) }
 
-        val directoryMappings = buildSet {
+        val detectedMappings = buildSet {
             addAll(rootDetector.detect())
             addAll(roots)
         }
@@ -48,6 +49,10 @@ class VersionControlSystemConfigurator : ProjectImportWhenSmartConfigurator {
 
                 VcsDirectoryMapping(vcsRoot.path.path, vcs.name)
             }
+
+        val directoryMappings = if (context.respectVcsMappings) {
+            VcsDirectoryMappingsMerger.merge(vcsManager.getDirectoryMappings(), detectedMappings, project.directory)
+        } else detectedMappings
 
         vcsManager.setDirectoryMappings(directoryMappings)
     }

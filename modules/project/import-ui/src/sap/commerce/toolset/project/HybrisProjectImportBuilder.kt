@@ -116,6 +116,7 @@ open class HybrisProjectImportBuilder : ProjectImportBuilder<ModuleDescriptor>()
     fun initContext(
         importSettings: ProjectImportSettings,
         removeExternalModules: Boolean,
+        respectVcsMappings: Boolean,
     ) = ProjectImportContext.Mutable(
         rootDirectory = Path(fileToImport),
         settings = importSettings,
@@ -123,6 +124,7 @@ open class HybrisProjectImportBuilder : ProjectImportBuilder<ModuleDescriptor>()
         project = getCurrentProject()
             ?.takeUnless { it.isDefault },
         removeExternalModules = removeExternalModules,
+        respectVcsMappings = respectVcsMappings,
     ).also {
         context = it
     }

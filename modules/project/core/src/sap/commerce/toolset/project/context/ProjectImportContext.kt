@@ -40,6 +40,7 @@ data class ProjectImportContext(
     val platformDirectory: Path,
     val refresh: Boolean,
     val removeExternalModules: Boolean,
+    val respectVcsMappings: Boolean,
     val settings: ProjectImportSettings,
 
     val modulesFilesDirectory: Path? = null,
@@ -117,6 +118,7 @@ data class ProjectImportContext(
         val refresh: Boolean,
         val settings: ProjectImportSettings,
         val removeExternalModules: Boolean,
+        val respectVcsMappings: Boolean,
 
         var project: Project? = null,
         var projectName: String? = null,
@@ -174,6 +176,7 @@ data class ProjectImportContext(
             refresh = refresh,
             settings = settings,
             removeExternalModules = removeExternalModules,
+            respectVcsMappings = respectVcsMappings,
 
             modulesFilesDirectory = modulesFilesDirectory,
             sourceCodePath = sourceCodePath,
