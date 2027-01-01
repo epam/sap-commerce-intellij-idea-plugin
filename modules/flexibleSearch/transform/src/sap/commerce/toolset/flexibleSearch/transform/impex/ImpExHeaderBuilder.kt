@@ -50,6 +50,9 @@ import sap.commerce.toolset.typeSystem.model.PersistenceType
  */
 object ImpExHeaderBuilder {
 
+    /** Some databases do not accept more than 1000 values in a single `IN` clause. */
+    internal const val PK_LOOKUP_CHUNK_SIZE = 1000
+
     fun buildParams(queryInfo: FxSQueryInfo, project: Project): List<ImpExHeaderParameter> {
         val tsAccess = TSMetaModelAccess.getInstance(project)
         val primaryMeta = tsAccess.findMetaItemByName(queryInfo.primaryType)
@@ -162,6 +165,27 @@ object ImpExHeaderBuilder {
                 if (idx in fkColIndices) pkToNaturalKey.getOrDefault(cell, cell) else cell
             }
         }
+    }
+
+    /**
+     * Restricts [lookupQuery] to the PKs present in the [colIndices] of [rows], so that the amount of returned rows
+     * depends on the exported data and not on the amount of items of the type.
+     *
+     * The first selected column of the [lookupQuery] has to be the PK. PKs are split into chunks of
+     * [PK_LOOKUP_CHUNK_SIZE], one query per chunk. Returns an empty list when there is nothing to resolve.
+     */
+    internal fun buildPkLookupQueries(
+        lookupQuery: String,
+        rows: List<List<String>>,
+        colIndices: Collection<Int>,
+    ): List<String> {
+        val pkColumn = lookupQuery.substringAfter("SELECT ").substringBefore(",")
+
+        return rows
+            .flatMap { row -> colIndices.mapNotNull { row.getOrNull(it)?.toLongOrNull() } }
+            .distinct()
+            .chunked(PK_LOOKUP_CHUNK_SIZE)
+            .map { pks -> "$lookupQuery WHERE $pkColumn IN (${pks.joinToString(", ")})" }
     }
 
     // -------------------------------------------------------------------------

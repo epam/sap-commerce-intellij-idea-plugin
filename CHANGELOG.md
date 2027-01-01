@@ -6,6 +6,7 @@
 
 ### `FlexibleSearch` enhancements
 - Do not treat `<>` and `!=` conditions as equality during the export of the FlexibleSearch into an ImpEx [#2077](https://github.com/epam/sap-commerce-intellij-idea-plugin/pull/2077)
+- Resolve all unique references and enums regardless of the max count during the export of the FlexibleSearch into an ImpEx
 
 ### `Project Import` enhancements
 - Respect the current VCS mappings during the project refresh, controlled by the new option in the Project Refresh dialog [#2075](https://github.com/epam/sap-commerce-intellij-idea-plugin/pull/2075)

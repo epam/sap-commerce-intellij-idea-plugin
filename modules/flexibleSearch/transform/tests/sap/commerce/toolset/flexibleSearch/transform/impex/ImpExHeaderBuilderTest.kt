@@ -452,4 +452,59 @@ class ImpExHeaderBuilderTest  {
 
         assertEquals(listOf(listOf("pk1", "catalogA:Online"), listOf("pk2", "catalogB:Staged")), result)
     }
+
+    // -------------------------------------------------------------------------
+    // buildPkLookupQueries()
+    // -------------------------------------------------------------------------
+
+    @Test
+    fun `lookup query is restricted to the exported PKs`() {
+        val rows = listOf(listOf("8796093054977", "10.0"), listOf("8796093087745", "20.0"))
+
+        assertEquals(
+            listOf("SELECT {pk}, {code} FROM {Unit} WHERE {pk} IN (8796093054977, 8796093087745)"),
+            ImpExHeaderBuilder.buildPkLookupQueries("SELECT {pk}, {code} FROM {Unit}", rows, listOf(0)),
+        )
+    }
+
+    @Test
+    fun `lookup query with joins is restricted by the PK of the root type`() {
+        val lookupQuery = "SELECT {root.pk}, {j0.id}, {root.version} FROM {CatalogVersion AS root JOIN Catalog AS j0 ON {j0.pk} = {root.catalog}}"
+
+        assertEquals(
+            listOf("$lookupQuery WHERE {root.pk} IN (8796093054977)"),
+            ImpExHeaderBuilder.buildPkLookupQueries(lookupQuery, listOf(listOf("8796093054977")), listOf(0)),
+        )
+    }
+
+    @Test
+    fun `repeated PKs from several columns are requested once`() {
+        val rows = listOf(listOf("1", "x", "2"), listOf("2", "x", "1"), listOf("1", "x", "3"))
+
+        assertEquals(
+            listOf("SELECT {pk}, {code} FROM {Unit} WHERE {pk} IN (1, 2, 3)"),
+            ImpExHeaderBuilder.buildPkLookupQueries("SELECT {pk}, {code} FROM {Unit}", rows, listOf(0, 2)),
+        )
+    }
+
+    @Test
+    fun `cells which are not PKs are not requested`() {
+        val rows = listOf(listOf(""), listOf("abc"), listOf("1) OR (1=1"), listOf("99999999999999999999"), emptyList())
+
+        assertEquals(emptyList(), ImpExHeaderBuilder.buildPkLookupQueries("SELECT {pk}, {code} FROM {Unit}", rows, listOf(0)))
+    }
+
+    @Test
+    fun `exactly one full chunk of PKs needs one query`() {
+        assertEquals(listOf(1000), requestedPksPerQuery(1000))
+    }
+
+    @Test
+    fun `PKs above the chunk size are requested by another query`() {
+        assertEquals(listOf(1000, 1), requestedPksPerQuery(1001))
+    }
+
+    private fun requestedPksPerQuery(amount: Int) = ImpExHeaderBuilder
+        .buildPkLookupQueries("SELECT {pk}, {code} FROM {Unit}", (1..amount).map { listOf("$it") }, listOf(0))
+        .map { query -> query.substringAfter("IN (").split(",").size }
 }

@@ -117,23 +117,20 @@ internal class ImpExTransformationService(
      * resolves enum codes and FK natural keys, then builds the final ImpEx text.
      */
     private suspend fun resolveAndBuild(context: ImpExTransformationContext): String {
-        val enumContextsWithLabel = context.enumSourceIndicesByType.values.distinct().map { enumType ->
-            "Getting values for $enumType" to FlexibleSearchExecContext(
-                connection = context.connection,
-                content = "SELECT {${TSConstants.Attribute.PK}}, {${TSConstants.Attribute.CODE}} FROM {$enumType}",
-                queryMode = QueryMode.FlexibleSearch,
-                settings = context.descriptor.execSettings,
-            )
-        }
-        val fkContextsWithLabel = context.fkSourceIndicesByResolutionInfo.values
-            .distinctBy { it.fxsLookupQuery }
-            .map { fkInfo ->
-                "Getting natural key for ${fkInfo.typeName}" to FlexibleSearchExecContext(
-                    connection = context.connection,
-                    content = fkInfo.fxsLookupQuery,
-                    queryMode = QueryMode.FlexibleSearch,
-                    settings = context.descriptor.execSettings,
-                )
+        val rows = context.descriptor.rows
+        val enumContextsWithLabel = context.enumSourceIndicesByType.entries
+            .groupBy({ it.value }, { it.key })
+            .flatMap { (enumType, colIndices) ->
+                val lookupQuery = "SELECT {${TSConstants.Attribute.PK}}, {${TSConstants.Attribute.CODE}} FROM {$enumType}"
+
+                ImpExHeaderBuilder.buildPkLookupQueries(lookupQuery, rows, colIndices)
+                    .map { "Getting values for $enumType" to lookupContext(context, it) }
+            }
+        val fkContextsWithLabel = context.fkSourceIndicesByResolutionInfo.entries
+            .groupBy({ it.value }, { it.key })
+            .flatMap { (fkInfo, colIndices) ->
+                ImpExHeaderBuilder.buildPkLookupQueries(fkInfo.fxsLookupQuery, rows, colIndices)
+                    .map { "Getting natural key for ${fkInfo.typeName}" to lookupContext(context, it) }
             }
 
         val allLabeledContexts = enumContextsWithLabel + fkContextsWithLabel
@@ -173,6 +170,12 @@ internal class ImpExTransformationService(
         return ImpExConverter.buildImpEx(context.descriptor.copy(rows = finalRows))
     }
 
+    private fun lookupContext(context: ImpExTransformationContext, lookupQuery: String) = FlexibleSearchExecContext(
+        connection = context.connection,
+        content = lookupQuery,
+        queryMode = QueryMode.FlexibleSearch,
+        settings = context.descriptor.execSettings.copy(maxCount = ImpExHeaderBuilder.PK_LOOKUP_CHUNK_SIZE),
+    )
 
     private suspend fun FlexibleSearchPsiFile.transformationDescriptor(): ImpExTransformationDescriptor {
         val project = this.project
