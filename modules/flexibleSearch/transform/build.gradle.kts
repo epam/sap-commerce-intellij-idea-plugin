@@ -16,6 +16,8 @@
  * along with this program. If not, see <http://www.gnu.org/licenses/>.
  */
 
+import org.jetbrains.intellij.platform.gradle.TestFrameworkType
+
 fun properties(key: String) = providers.gradleProperty(key)
 
 plugins {
@@ -53,5 +55,7 @@ dependencies {
         bundledPlugins(
             "com.intellij.xml",
         )
+
+        testFramework(TestFrameworkType.Platform)
     }
 }

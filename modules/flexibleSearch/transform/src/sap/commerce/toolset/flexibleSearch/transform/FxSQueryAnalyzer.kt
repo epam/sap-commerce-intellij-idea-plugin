@@ -20,6 +20,7 @@ package sap.commerce.toolset.flexibleSearch.transform
 
 import com.intellij.openapi.application.readAction
 import com.intellij.psi.PsiElement
+import com.intellij.psi.tree.TokenSet
 import com.intellij.psi.util.PsiTreeUtil
 import com.intellij.util.asSafely
 import sap.commerce.toolset.flexibleSearch.psi.*
@@ -35,6 +36,8 @@ import sap.commerce.toolset.typeSystem.TSConstants
  * Result headers from HAC are correlated with PSI columns by their presentation text.
  */
 object FxSQueryAnalyzer {
+
+    private val EQUALITY_OPERATORS = TokenSet.create(FlexibleSearchTypes.EQ, FlexibleSearchTypes.EQEQ)
 
     suspend fun analyze(psiFile: FlexibleSearchPsiFile, resultHeaders: List<String>): FxSQueryInfo = readAction {
         val selectCore = PsiTreeUtil.findChildOfType(psiFile, FlexibleSearchSelectCoreSelect::class.java)
@@ -241,6 +244,14 @@ object FxSQueryAnalyzer {
     }
 
     /**
+     * Only `=` and `==` pin an attribute to a value, while [FlexibleSearchEquivalenceExpression]
+     * also covers `!=`, `<>` and `IS [NOT]`.
+     */
+    private fun findEqualityConditions(whereClause: PsiElement) = PsiTreeUtil
+        .findChildrenOfType(whereClause, FlexibleSearchEquivalenceExpression::class.java)
+        .filter { it.node.findChildByType(EQUALITY_OPERATORS) != null }
+
+    /**
      * Collects attribute names used in top-level equality conditions in the WHERE clause.
      *
      * Skips equality expressions nested inside OR clauses since they cannot guarantee uniqueness.
@@ -258,7 +269,7 @@ object FxSQueryAnalyzer {
     ): Set<String> {
         val uniqueNames = mutableSetOf<String>()
 
-        PsiTreeUtil.findChildrenOfType(whereClause, FlexibleSearchEquivalenceExpression::class.java).forEach { eq ->
+        findEqualityConditions(whereClause).forEach { eq ->
             // Skip conditions inside OR expressions — cannot guarantee uniqueness
             if (PsiTreeUtil.getParentOfType(eq, FlexibleSearchOrExpression::class.java) != null) return@forEach
 
@@ -309,7 +320,7 @@ object FxSQueryAnalyzer {
     ): Map<String, String> {
         val pathsByFk = mutableMapOf<String, MutableList<List<String>>>()
 
-        PsiTreeUtil.findChildrenOfType(whereClause, FlexibleSearchEquivalenceExpression::class.java).forEach { eq ->
+        findEqualityConditions(whereClause).forEach { eq ->
             if (PsiTreeUtil.getParentOfType(eq, FlexibleSearchOrExpression::class.java) != null) return@forEach
             val exprs = eq.expressionList
             if (exprs.size != 2) return@forEach
@@ -378,7 +389,7 @@ object FxSQueryAnalyzer {
         // FK attr (lowercase) → (original-case FK attr, path trie with constant values at leaves)
         val treesByFk = LinkedHashMap<String, Pair<String, PathNode>>()
 
-        PsiTreeUtil.findChildrenOfType(whereClause, FlexibleSearchEquivalenceExpression::class.java).forEach { eq ->
+        findEqualityConditions(whereClause).forEach { eq ->
             if (PsiTreeUtil.getParentOfType(eq, FlexibleSearchOrExpression::class.java) != null) return@forEach
             val exprs = eq.expressionList
             if (exprs.size != 2) return@forEach
